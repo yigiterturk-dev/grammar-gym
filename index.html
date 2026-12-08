@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grammar Gym</title>
+<meta name="theme-color" content="#0c0d10">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#0c0d10; --panel:#15171d; --panel2:#1b1e26; --line:#282c36;
+  --ink:#f3f0ea; --dim:#9aa0ab; --faint:#69707c;
+  --acc:#ffc23d; --acc-d:#e0a300; --acc-ink:#181200;
+  --ok:#37d399; --no:#ff6b6b;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font-family:var(--sans); color:var(--ink); background:var(--bg);
+  min-height:100dvh; line-height:1.5;
+  background-image:radial-gradient(900px 500px at 80% -10%,rgba(255,194,61,.07),transparent 60%),
+                   radial-gradient(700px 500px at -10% 110%,rgba(255,194,61,.05),transparent 55%);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:580px; margin:0 auto; padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+.screen{display:none; animation:fade .22s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---- header ---- */
+.hd{position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+  padding:calc(12px + env(safe-area-inset-top)) 16px 12px; margin:0 -16px 8px;
+  background:linear-gradient(#0c0d10 70%,rgba(12,13,16,.6)); backdrop-filter:blur(8px)}
+.brand{font-weight:800; letter-spacing:.5px; font-size:15px}
+.brand .a{color:var(--acc)}
+.brand small{display:block; font-family:var(--mono); font-size:9px; letter-spacing:3px; color:var(--faint); font-weight:600}
+.stats{display:flex; gap:7px; align-items:center}
+.pill{display:inline-flex; align-items:center; gap:5px; white-space:nowrap; font-family:var(--mono); font-size:12px; font-weight:600;
+  background:var(--panel); border:1px solid var(--line); padding:6px 10px; border-radius:999px}
+.pill b{color:var(--acc)}
+
+/* ---- hero/daily ---- */
+.hero{margin:8px 0 22px}
+.hero h1{font-size:26px; line-height:1.15; margin:6px 0 4px; letter-spacing:-.5px}
+.hero p{margin:0; color:var(--dim); font-size:14px}
+.daily{display:flex; align-items:center; gap:14px; width:100%; text-align:left; cursor:pointer;
+  background:linear-gradient(135deg,#20221a,#17191d 60%); border:1px solid #3a3320; border-radius:var(--r);
+  padding:16px; margin:16px 0 22px; color:var(--ink); font-family:inherit; transition:transform .12s}
+.daily:active{transform:scale(.99)}
+.daily.done{background:var(--panel); border-color:var(--line)}
+.daily .ring{flex:0 0 auto; width:46px; height:46px; border-radius:50%; display:grid; place-items:center;
+  background:var(--acc); color:var(--acc-ink); font-size:22px; font-weight:800}
+.daily.done .ring{background:var(--ok); color:#04150e}
+.daily .t{flex:1; min-width:0}
+.daily .t b{display:block; font-size:15px}
+.daily .t small{color:var(--dim); font-size:12.5px}
+.daily .go{flex:0 0 auto; font-family:var(--mono); font-size:12px; color:var(--acc); font-weight:700}
+
+.sect-lbl{font-family:var(--mono); font-size:11px; letter-spacing:2px; color:var(--faint);
+  text-transform:uppercase; margin:0 4px 10px; display:flex; justify-content:space-between}
+
+/* ---- topic rows ---- */
+.topic{display:flex; align-items:center; gap:13px; width:100%; text-align:left; cursor:pointer;
+  background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:13px 14px; margin-bottom:9px;
+  color:var(--ink); font-family:inherit; transition:border-color .15s, transform .1s}
+.topic:active{transform:scale(.995)}
+.topic:hover{border-color:#3a3f4c}
+.topic .lvl{flex:0 0 auto; font-family:var(--mono); font-size:11px; font-weight:700; color:var(--acc-ink);
+  background:var(--acc); border-radius:7px; padding:3px 7px}
+.topic .mid{flex:1; min-width:0}
+.topic .mid b{display:block; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.topic .mid .bar{height:5px; border-radius:99px; background:#262a33; margin-top:7px; overflow:hidden}
+.topic .mid .bar i{display:block; height:100%; background:var(--acc); border-radius:99px; width:0; transition:width .4s}
+.topic.done .mid .bar i{background:var(--ok)}
+.topic .pct{flex:0 0 auto; font-family:var(--mono); font-size:12px; color:var(--dim); font-weight:600; min-width:38px; text-align:right}
+.topic.done .pct{color:var(--ok)}
+.topic .mnote{display:block; font-family:var(--mono); font-size:10.5px; color:var(--faint); margin-top:5px; letter-spacing:.3px}
+.topic.done .mnote{color:var(--ok); opacity:.85}
+.topic .chev{flex:0 0 auto; color:var(--faint); font-size:18px}
+
+/* ---- generic controls ---- */
+.btn{font-family:inherit; font-weight:700; font-size:15px; border:none; border-radius:14px; padding:15px 18px;
+  width:100%; cursor:pointer; color:var(--ink); background:var(--panel2); border:1px solid var(--line); transition:transform .1s,opacity .15s}
+.btn:active{transform:translateY(1px) scale(.995)}
+.btn:disabled{opacity:.4; cursor:default}
+.btn.primary{background:var(--acc); color:var(--acc-ink); border-color:transparent}
+.btn.ghost{background:transparent}
+.btn.sm{padding:10px 14px; width:auto; font-size:13px; border-radius:11px}
+.row{display:flex; gap:9px; margin-top:8px}
+.back{display:inline-flex; align-items:center; gap:6px; background:none; border:none; color:var(--dim);
+  font-family:inherit; font-size:14px; font-weight:600; padding:8px 2px; cursor:pointer; margin:2px 0 6px}
+
+/* ---- learn ---- */
+.learn-hd{margin:6px 0 16px}
+.learn-hd .lvl{display:inline-block; font-family:var(--mono); font-size:11px; font-weight:700; color:var(--acc-ink); background:var(--acc); border-radius:7px; padding:3px 7px; margin-bottom:9px}
+.learn-hd h2{font-size:23px; margin:0 0 4px; letter-spacing:-.4px; line-height:1.15}
+.learn-hd p{margin:0; color:var(--dim); font-size:14px}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:16px; margin-bottom:14px}
+.card .k{font-family:var(--mono); font-size:10px; letter-spacing:2px; color:var(--faint); text-transform:uppercase; margin-bottom:8px}
+.rule{font-size:15px; color:#e6e2d9}
+.coach{display:flex; gap:10px; align-items:flex-start; background:#1e1a0d; border:1px solid #3a3320; border-radius:14px; padding:12px 14px; margin-bottom:14px}
+.coach .who{flex:0 0 auto; font-size:17px}
+.coach p{margin:0; font-size:13.5px; color:#e8d9a8}
+.exs{margin-bottom:16px}
+.ex{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--acc); border-radius:12px;
+  padding:12px 14px; margin-bottom:9px; cursor:pointer; transition:background .12s}
+.ex .from{font-size:14.5px; color:var(--dim); font-style:italic}
+.ex .to{font-size:15.5px; font-weight:600; margin-top:5px; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap}
+.ex .to .arrow{color:var(--acc); font-weight:800}
+.ex .note{font-family:var(--mono); font-size:11px; color:var(--acc); opacity:.85; margin-top:5px}
+.exs.quiz .ex .to,.exs.quiz .ex .note{display:none}
+.exs.quiz .ex.revealed .to{display:flex}
+.exs.quiz .ex.revealed .note{display:block}
+.exs.quiz .ex .from::after{content:" · dokun, göster"; color:var(--faint); font-family:var(--mono); font-size:10.5px; font-style:normal}
+
+/* ---- drill ---- */
+#drill.on{display:flex; flex-direction:column; min-height:100dvh}
+#drillBody{flex:1 1 auto}
+.eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--faint); margin:2px 0 14px}
+.eyebrow .lv{color:var(--acc); font-weight:700}
+.drill-top{display:flex; align-items:center; gap:12px; margin:6px 0 18px}
+.drill-top .prog{flex:1; height:7px; border-radius:99px; background:#262a33; overflow:hidden}
+.drill-top .prog i{display:block; height:100%; background:var(--acc); width:0; transition:width .3s}
+.drill-top .cnt{font-family:var(--mono); font-size:12px; color:var(--dim); font-weight:600}
+.q{font-size:20px; font-weight:600; line-height:1.4; margin:6px 0 20px; letter-spacing:-.2px}
+.q .quote{color:var(--acc)}
+.hintline{font-family:var(--mono); font-size:12px; color:var(--acc); min-height:0; margin:-8px 0 16px}
+.lbl-tiny{font-family:var(--mono); font-size:10px; letter-spacing:2px; color:var(--faint); text-transform:uppercase; margin-bottom:8px}
+
+.opts{display:flex; flex-direction:column; gap:9px}
+.opt{display:flex; align-items:center; gap:12px; width:100%; text-align:left; cursor:pointer;
+  background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:15px 16px;
+  color:var(--ink); font-family:inherit; font-size:15.5px; transition:border-color .12s,background .12s}
+.opt:active{transform:scale(.995)}
+.opt.sel{border-color:var(--acc); background:#211d10}
+.opt.ok{border-color:var(--ok); background:#10201a}
+.opt.no{border-color:var(--no); background:#201214}
+.opt .k{font-family:var(--mono); font-size:12px; color:var(--faint); font-weight:700}
+.opt.ok .k{color:var(--ok)} .opt.no .k{color:var(--no)}
+
+.field{width:100%; font-family:var(--mono); font-size:16px; color:var(--ink); background:var(--panel);
+  border:1.5px solid var(--line); border-radius:13px; padding:15px 16px; outline:none; transition:border-color .12s}
+.field:focus{border-color:var(--acc)}
+.field.ok{border-color:var(--ok)} .field.no{border-color:var(--no)}
+.typehint{display:inline-block; margin-top:10px; background:none; border:none; color:var(--acc); font-family:var(--mono); font-size:12px; cursor:pointer; padding:2px 0}
+
+.slots{min-height:56px; display:flex; flex-wrap:wrap; gap:7px; align-content:flex-start;
+  background:var(--panel); border:1.5px dashed var(--line); border-radius:13px; padding:11px; min-height:58px; margin-bottom:14px}
+.slots .ph{color:var(--faint); font-size:13px; align-self:center; padding-left:4px}
+.tok{font-family:var(--mono); font-size:14px; color:var(--ink); background:var(--panel2); border:1px solid var(--line);
+  border-radius:9px; padding:9px 12px; cursor:pointer; transition:transform .08s}
+.tok:active{transform:scale(.96)}
+.tok.slot{background:#211d10; border-color:var(--acc); color:var(--acc)}
+.bank{display:flex; flex-wrap:wrap; gap:7px}
+.bank .tok{background:#20232b}
+
+.foot{margin:16px 0 0; padding:12px 0 calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(rgba(12,13,16,.2),#0c0d10 30%)}
+.fb{font-size:14px; font-weight:600; margin-bottom:10px; min-height:20px}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--no)}
+.fb .correct{color:var(--acc)}
+
+/* ---- finish ---- */
+.result{text-align:center; padding:26px 0 10px}
+.result .big{font-family:var(--mono); font-size:56px; font-weight:800; line-height:1; letter-spacing:-2px}
+.result .big.pass{color:var(--ok)} .result .big.fail{color:var(--acc)}
+.result .sub{color:var(--dim); margin-top:8px}
+.result .xp{margin-top:14px; display:inline-block; font-family:var(--mono); font-size:13px; color:var(--acc);
+  background:#211d10; border:1px solid #3a3320; border-radius:999px; padding:6px 14px}
+.fmeta{margin-top:16px; display:flex; flex-direction:column; align-items:center; gap:5px; font-family:var(--mono); font-size:12.5px; color:var(--dim); text-align:center}
+.fmeta .mfrock{color:var(--acc); font-weight:700; font-size:13.5px}
+.weak{margin:22px 0 4px; text-align:left}
+.weak .wi{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--no); border-radius:11px; padding:11px 13px; margin-bottom:8px}
+.weak .wi .wq{font-size:13.5px; color:var(--dim)}
+.weak .wi .wa{font-size:14px; font-weight:600; margin-top:3px}
+.weak .wi .wa b{color:var(--ok)}
+.empty{color:var(--faint); font-size:13px; text-align:center; padding:36px 0}
+
+/* ---- modlar / dinleme / üretim ---- */
+.modebar{display:flex; gap:6px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:5px; margin:0 0 22px}
+.mbtn{flex:1; font-family:var(--sans); font-weight:600; font-size:13px; color:var(--dim); background:none; border:none; border-radius:9px; padding:9px 6px; cursor:pointer; transition:background .12s,color .12s}
+.mbtn.on{background:var(--acc); color:var(--acc-ink)}
+.mbtn:not(.on):active{background:var(--panel2)}
+.saybtn{border:1px solid var(--line); background:var(--panel2); color:var(--ink); border-radius:8px; padding:1px 8px; font-size:13px; cursor:pointer; margin-left:8px; vertical-align:middle}
+.saybtn:active{transform:scale(.95)}
+.qk{display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:2px; text-transform:uppercase; color:var(--acc); margin-bottom:8px}
+.trprompt{font-size:22px; font-weight:600; color:var(--ink); line-height:1.35}
+.listenpanel{display:flex; flex-direction:column; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:26px 16px; margin-bottom:18px}
+.listenbig{width:74px; height:74px; border-radius:50%; border:none; cursor:pointer; background:var(--acc); color:var(--acc-ink); font-size:30px; box-shadow:0 8px 22px -10px rgba(255,194,61,.7)}
+.listenbig:active{transform:scale(.95)}
+.listentip{font-weight:600; color:var(--ink); font-size:15px}
+.revealbtn{background:none; border:none; color:var(--dim); font-family:var(--mono); font-size:12px; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ============ HOME ============ -->
+  <section class="screen on" id="home">
+    <div class="hd">
+      <div class="brand"><span class="a">Grammar</span> Gym<small>ŞAK ŞAK ANTRENMAN</small></div>
+      <div class="stats">
+        <span class="pill">🔥 <b id="hStreak">0</b></span>
+        <span class="pill">Sv<b id="hLvl">1</b> · <span id="hXp">0</span>xp</span>
+      </div>
+    </div>
+    <div class="hero">
+      <h1>Ağır grameri terle.</h1>
+      <p>kural değil refleks. her gün kısa, yoğun, şak şak.</p>
+    </div>
+    <button class="daily" id="dailyCard" onclick="startDaily()">
+      <span class="ring" id="dailyRing">▶</span>
+      <span class="t"><b id="dailyTitle">Bugünün antrenmanı</b><small id="dailySub">12 drill · karışık</small></span>
+      <span class="go" id="dailyGo">BAŞLA</span>
+    </button>
+    <div class="modebar" role="tablist" aria-label="Çalışma modu">
+      <button class="mbtn" data-mode="read" onclick="setMode('read')">✍️ Yazılı</button>
+      <button class="mbtn" data-mode="listen" onclick="setMode('listen')">🎧 Dinleme</button>
+      <button class="mbtn" data-mode="produce" onclick="setMode('produce')">🔁 Üretim</button>
+    </div>
+    <div class="sect-lbl"><span>Programlar</span><span id="topicCount"></span></div>
+    <div id="topicList"></div>
+    <div id="reviewWrap"></div>
+  </section>
+
+  <!-- ============ LEARN ============ -->
+  <section class="screen" id="learn">
+    <div class="hd">
+      <div class="brand"><span class="a">Grammar</span> Gym</div>
+      <div class="stats"><span class="pill" id="learnStreak">🔥 0</span></div>
+    </div>
+    <button class="back" onclick="go('home')">← programlar</button>
+    <div class="learn-hd">
+      <span class="lvl" id="lLvl">B1</span>
+      <h2 id="lTitle">—</h2>
+      <p id="lGoal"></p>
+    </div>
+    <div class="coach"><span class="who">🧑‍🏫</span><p id="lCoach"></p></div>
+    <div class="card"><div class="k">Kural</div><div class="rule" id="lRule"></div></div>
+    <div class="sect-lbl"><span>Şak şak örnekler</span><button class="typehint" id="quizToggle" onclick="toggleQuiz()">kendini test et</button></div>
+    <div class="exs" id="lExamples"></div>
+    <button class="btn primary" id="lStart" onclick="startTopic()">Drille başla →</button>
+    <div class="row"><button class="btn ghost" onclick="go('home')">Geri</button></div>
+  </section>
+
+  <!-- ============ DRILL ============ -->
+  <section class="screen" id="drill">
+    <div class="hd">
+      <div class="brand" id="dTitle"><span class="a">Grammar</span> Gym</div>
+      <div class="stats"><span class="pill" id="dStreak">🔥 0</span></div>
+    </div>
+    <div class="drill-top">
+      <button class="back" style="margin:0" onclick="quitDrill()">✕</button>
+      <div class="prog"><i id="dBar"></i></div>
+      <span class="cnt" id="dCount">0/0</span>
+    </div>
+    <div id="drillBody"></div>
+    <div class="foot">
+      <div class="fb" id="dFb"></div>
+      <button class="btn primary" id="dBtn" onclick="drillAction()">Kontrol</button>
+    </div>
+  </section>
+
+  <!-- ============ FINISH ============ -->
+  <section class="screen" id="finish">
+    <div class="hd">
+      <div class="brand"><span class="a">Grammar</span> Gym</div>
+      <div class="stats"><span class="pill" id="fStreak">🔥 0</span></div>
+    </div>
+    <div class="result">
+      <div class="big" id="fPct">0%</div>
+      <div class="sub" id="fSub">0 / 0 doğru</div>
+      <div class="xp" id="fXp">+0 XP</div>
+    </div>
+    <div class="fmeta" id="fMeta"></div>
+    <div class="weak" id="fWeak"></div>
+    <div class="row" style="margin-top:20px">
+      <button class="btn primary" onclick="retrySession()">Tekrar et</button>
+      <button class="btn ghost" onclick="go('home');renderHome()">Yol</button>
+    </div>
+  </section>
+</div>
+
+<script src="content.js"></script>
+<script>
+/* ============ durum ============ */
+const LSKEY="gg_v1";
+function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function yesterday(){ const d=new Date(Date.now()-864e5); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+let ST=load();
+function load(){
+  try{ const s=JSON.parse(localStorage.getItem(LSKEY)); if(s&&typeof s==="object"){ s.topics=s.topics||{}; return s; } }catch(e){}
+  return { xp:0, streak:0, lastDay:"", dailyDone:"", mode:"read", topics:{} };
+}
+function save(){ try{ localStorage.setItem(LSKEY, JSON.stringify(ST)); }catch(e){} }
+function topState(id){ const st=ST.topics[id]||(ST.topics[id]={}); if(!st.cards) st.cards={}; return st; }
+function effStreak(){ return (ST.lastDay===today()||ST.lastDay===yesterday())?ST.streak:0; }
+function level(){ return Math.floor(ST.xp/100)+1; }
+function MODE(){ const m=ST.mode; return (m==="listen"||m==="produce")?m:"read"; }
+function setMode(m){ ST.mode=m; save(); renderHome(); }
+
+/* ---- SRS / kalıcılık (Leitner kutuları) ---- */
+const BOX_DAYS=[0,1,3,7,16,35];   // kutu → sonraki tekrar aralığı (gün)
+const MASTER_BOX=3;               // 3. kutu = "kalıcı"
+function addDays(dateStr,n){ const d=new Date(dateStr+"T00:00:00"); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function cardOf(ti,di){ return topState(ti).cards[di]||null; }
+function schedule(item, ok){
+  const st=topState(item.ti); const c=st.cards[item.di]||(st.cards[item.di]={box:0,due:"",seen:0,ok:0});
+  const prevBox=c.box;
+  c.seen++; if(ok)c.ok++;
+  if(ok){ c.box=Math.min(c.box+1,5); c.due=addDays(today(),BOX_DAYS[c.box]); }
+  else { c.box=Math.max(0,c.box-1); c.due=today(); }
+  save();
+  return {card:c, prevBox};
+}
+function topicStats(t){
+  const st=topState(t.id); let sum=0, mastered=0;
+  t.drills.forEach((d,di)=>{ const c=st.cards[di]; const b=c?c.box:0; sum+=Math.min(b,MASTER_BOX); if(c&&c.box>=MASTER_BOX) mastered++; });
+  const total=t.drills.length;
+  return { pct: total?Math.round(100*sum/(MASTER_BOX*total)):0, mastered, total };
+}
+function allItems(){ const out=[]; TOPICS.forEach(t=>t.drills.forEach((d,di)=>out.push(itemOf(t,di)))); return out; }
+function dueItems(){ const t=today(); return allItems().filter(it=>{ const c=cardOf(it.ti,it.di); return c && c.seen>0 && c.due && c.due<=t; }); }
+function unseenItems(){ return allItems().filter(it=>{ const c=cardOf(it.ti,it.di); return !c || c.seen===0; }); }
+function masteredTotal(){ let m=0,tt=0; TOPICS.forEach(t=>{ const s=topicStats(t); m+=s.mastered; tt+=s.total; }); return {m,tt}; }
+
+const TOPICS = window.GRAMMAR.topics;
+const $=s=>document.querySelector(s);
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function go(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on")); $("#"+id).classList.add("on"); window.scrollTo(0,0); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+/* ============ cevap karşılaştırma ============ */
+const CONTRACT={
+  "i'm":"i am","you're":"you are","he's":"he is","she's":"she is","it's":"it is","we're":"we are","they're":"they are",
+  "i've":"i have","you've":"you have","we've":"we have","they've":"they have",
+  "i'll":"i will","you'll":"you will","he'll":"he will","she'll":"she will","we'll":"we will","they'll":"they will",
+  "i'd":"i would","you'd":"you would","he'd":"he would","she'd":"she would","we'd":"we would","they'd":"they would",
+  "don't":"do not","doesn't":"does not","didn't":"did not","isn't":"is not","aren't":"are not","wasn't":"was not","weren't":"were not",
+  "haven't":"have not","hasn't":"has not","hadn't":"had not","won't":"will not","wouldn't":"would not",
+  "can't":"can not","cannot":"can not","couldn't":"could not","shouldn't":"should not","mustn't":"must not","let's":"let us"
+};
+// apostrofsuz yazımlar da eşleşsin
+Object.keys(CONTRACT).forEach(k=>{ const nk=k.replace(/'/g,""); if(!(nk in CONTRACT)) CONTRACT[nk]=CONTRACT[k]; });
+function norm(s){
+  s=(s||"").toLowerCase().replace(/[’‘`]/g,"'").replace(/[“”]/g,'"');
+  s=s.replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();
+  s=s.split(" ").map(w=>CONTRACT[w]||w).join(" ");
+  return s.replace(/'/g,"").replace(/\s+/g," ").trim();
+}
+function dropThat(t){ return t.split(" ").filter(w=>w!=="that").join(" "); }
+function compare(given,answer){
+  const g=norm(given), a=norm(answer);
+  return g===a || dropThat(g)===dropThat(a);
+}
+
+/* ============ HOME ============ */
+function renderHome(){
+  $("#hStreak").textContent=effStreak();
+  $("#hLvl").textContent=level();
+  $("#hXp").textContent=ST.xp;
+  const doneToday=ST.dailyDone===today();
+  const due=dueItems().length, unseen=unseenItems().length;
+  const dc=$("#dailyCard");
+  dc.classList.toggle("done",doneToday);
+  $("#dailyRing").textContent=doneToday?"✓":"▶";
+  $("#dailyTitle").textContent=doneToday?"Bugün tamam":"Bugünün antrenmanı";
+  $("#dailySub").textContent=doneToday
+    ? (due? due+" kart tekrar bekliyor" : "yarın yeni set — istersen yine çalış")
+    : (due+" tekrar · "+Math.max(0,12-due)+" yeni");
+  $("#dailyGo").textContent=doneToday?"TEKRAR":"BAŞLA";
+
+  renderTopics();
+
+  document.querySelectorAll(".mbtn").forEach(b=>b.classList.toggle("on", b.dataset.mode===MODE()));
+
+  const rw=$("#reviewWrap");
+  if(due>0 && doneToday){
+    rw.innerHTML=`<div class="sect-lbl" style="margin-top:20px"><span>Vadesi gelen</span><span>${due}</span></div>
+      <button class="daily" style="background:var(--panel);border-color:var(--line)" onclick="startReview()">
+        <span class="ring" style="background:var(--ok);color:#04150e">↻</span>
+        <span class="t"><b>Tekrar antrenmanı</b><small>${due} kart · tekrar zamanı geldi</small></span>
+        <span class="go" style="color:var(--ok)">ANTREN</span>
+      </button>`;
+  } else rw.innerHTML="";
+}
+function renderTopics(){
+  const host=$("#topicList");
+  const g=masteredTotal();
+  $("#topicCount").textContent=g.m+"/"+g.tt+" kalıcı";
+  host.innerHTML=TOPICS.map(t=>{
+    const s=topicStats(t);
+    const full=s.mastered===s.total;
+    return `<button class="topic ${full?'done':''}" onclick="openTopic('${t.id}')">
+      <span class="lvl">${t.lvl}</span>
+      <span class="mid"><b>${esc(t.title)}</b>
+        <span class="bar"><i style="width:${s.pct}%"></i></span>
+        <span class="mnote">${s.mastered}/${s.total} kalıcı</span>
+      </span>
+      <span class="pct">${full?"✓":s.pct+"%"}</span>
+      <span class="chev">›</span>
+    </button>`;
+  }).join("");
+}
+
+/* ============ LEARN ============ */
+let CUR_TOPIC=null;
+function openTopic(id){
+  const t=TOPICS.find(x=>x.id===id); if(!t) return;
+  CUR_TOPIC=t;
+  $("#lLvl").textContent=t.lvl;
+  $("#lTitle").textContent=t.title;
+  $("#lGoal").textContent=t.goal;
+  $("#lCoach").textContent=t.coach;
+  $("#lRule").textContent=t.rule;
+  const exs=$("#lExamples");
+  exs.classList.remove("quiz");
+  exs.innerHTML=t.examples.map(e=>`<div class="ex" onclick="this.classList.toggle('revealed')">
+      <div class="from">${esc(e.from)}</div>
+      <div class="to"><span class="arrow">→</span><span>${esc(e.to)}</span></div>
+      ${e.note?`<div class="note">${esc(e.note)}</div>`:""}
+    </div>`).join("");
+  $("#lStart").textContent="Drille başla →";
+  go("learn");
+  syncStreakPills();
+}
+function toggleQuiz(){
+  const exs=$("#lExamples");
+  const on=exs.classList.toggle("quiz");
+  exs.querySelectorAll(".ex").forEach(e=>e.classList.remove("revealed"));
+  $("#quizToggle").textContent=on?"cevapları göster":"kendini test et";
+}
+
+/* ============ DRILL ENGINE ============ */
+let SESS=null, SEL=-1, ANS=false, BUILD={slots:[],bank:[]};
+function itemOf(t,di){ return {topic:t,drill:t.drills[di],ti:t.id,di}; }
+
+function startTopic(){
+  if(!CUR_TOPIC) return;
+  const t=CUR_TOPIC, tdy=today(), due=[], unseen=[];
+  t.drills.forEach((d,di)=>{ const it=itemOf(t,di); const c=cardOf(t.id,di); if(!c||c.seen===0) unseen.push(it); else if(c.due && c.due<=tdy) due.push(it); });
+  let list=shuffle(due).concat(shuffle(unseen));
+  let refresh=false;
+  if(!list.length){ list=shuffle(t.drills.map((d,di)=>itemOf(t,di))); refresh=true; }
+  openSession({mode:"topic",topicId:t.id,title:t.title+(refresh?" · tazeleme":""),list});
+}
+function startReview(){
+  let list=shuffle(dueItems());
+  if(!list.length) list=shuffle(allItems().filter(it=>{ const c=cardOf(it.ti,it.di); return c && c.box<MASTER_BOX; }));
+  if(!list.length) return;
+  openSession({mode:"review",title:"Tekrar",list:list.slice(0,20)});
+}
+function startDaily(){
+  const due=shuffle(dueItems());
+  const unseen=shuffle(unseenItems());
+  let list=due.slice(0,12);
+  for(const it of unseen){ if(list.length>=12) break; list.push(it); }
+  if(list.length<6){
+    const have=new Set(list.map(it=>it.ti+"#"+it.di));
+    const rest=shuffle(allItems().filter(it=>{ const c=cardOf(it.ti,it.di); return c && c.box<MASTER_BOX && !have.has(it.ti+"#"+it.di); }));
+    for(const it of rest){ if(list.length>=12) break; list.push(it); }
+  }
+  if(!list.length) list=shuffle(allItems()).slice(0,12);
+  openSession({mode:"daily",title:"Bugünün antrenmanı",list});
+}
+function openSession(opt){
+  SESS={mode:opt.mode,topicId:opt.topicId||null,title:opt.title,list:opt.list,i:0,correct:0,rows:[],newlyMastered:0,scheduled:0};
+  go("drill");
+  syncStreakPills();
+  renderDrill();
+}
+function renderDrill(){
+  if(!SESS) return;
+  const item=SESS.list[SESS.i];
+  if(!item) return finishSession();
+  SEL=-1; ANS=false; BUILD={slots:[],bank:[]};
+  const d=item.drill;
+  $("#dBar").style.width=(SESS.i/SESS.list.length*100)+"%";
+  $("#dCount").textContent=(SESS.i+1)+"/"+SESS.list.length;
+  const fb=$("#dFb"); fb.textContent=""; fb.className="fb";
+  const btn=$("#dBtn"); btn.textContent="Kontrol"; btn.disabled=true;
+  const body=$("#drillBody");
+  const mode=MODE();
+  const canListen=isListenable(d);
+  const canProduce=(mode==="produce" && d.kind==="type" && !!d.tr);
+  const listenMode=(mode==="listen" && canListen && (d.kind==="type"||d.kind==="build"));
+  const sayBtn=(canListen && !listenMode && !canProduce)?`<button class="saybtn" onclick="sayItem()" aria-label="Dinle">🔊</button>`:"";
+  const eyebrow=item.topic?`<div class="eyebrow">${esc(item.topic.title)} <span class="lv">${item.topic.lvl}</span>${sayBtn}</div>`:(sayBtn?`<div class="eyebrow">${sayBtn}</div>`:"");
+  let qBlock;
+  if(canProduce){
+    qBlock=`<div class="q"><span class="qk">Türkçeden İngilizceye</span><div class="trprompt" dir="auto">${esc(d.tr)}</div></div>`;
+  } else if(listenMode){
+    qBlock=`<div class="listenpanel"><button class="listenbig" onclick="sayItem()" aria-label="Dinle">🔊</button>
+      <div class="listentip">Dinle ve ${d.kind==="build"?"cümleyi kur":"yaz"}</div>
+      <button class="revealbtn" onclick="revealQ()">metni göster</button></div>
+      <div class="q" id="qText" style="display:none">${qfmt(d.q)}</div>`;
+  } else {
+    qBlock=`<div class="q">${qfmt(d.q)}</div>`;
+  }
+
+  if(d.kind==="choice"){
+    body.innerHTML=eyebrow+qBlock+`<div class="opts">${d.choices.map((c,i)=>`<button class="opt" data-i="${i}" onclick="choose(${i})"><span class="k">${"ABCD"[i]}</span><span>${esc(c)}</span></button>`).join("")}</div>`;
+  } else if(d.kind==="build"){
+    const toks=d.a.split(/\s+/);
+    BUILD.tokens=toks.map((w,i)=>({w,i}));
+    BUILD.bank=shuffle(toks.map((w,i)=>({w,i})));
+    BUILD.slots=[];
+    body.innerHTML=eyebrow+qBlock+`<div class="lbl-tiny">cümleyi kur</div>
+      <div class="slots" id="slots"></div>
+      <div class="bank" id="bank"></div>
+      ${d.hint?`<button class="typehint" onclick="showHint()">ipucu</button>`:""}
+      <div class="hintline" id="hint"></div>`;
+    renderBuild();
+  } else { // type
+    body.innerHTML=eyebrow+qBlock+`<div class="lbl-tiny">${canProduce?"İngilizcesini yaz":"cevabı yaz"}</div>
+      <input class="field" id="dInp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="İngilizce yaz…" oninput="typeInput()" onkeydown="if(event.key==='Enter')drillAction()">
+      ${d.hint?`<button class="typehint" onclick="showHint()">ipucu</button>`:""}
+      <div class="hintline" id="hint"></div>`;
+    setTimeout(()=>{ const el=$("#dInp"); if(el) el.focus(); },60);
+  }
+  if(listenMode) setTimeout(sayItem,320);
+}
+function isListenable(d){ if(d.kind==="build") return true; return /\u201c[\s\S]*?\u201d/.test(d.q); }
+function listenText(d){
+  if(d.kind==="build") return d.a;                 // kurulacak cümleyi dikte et
+  let s=d.q.split("→")[0];                          // oktan öncesi = doğrudan söz
+  s=s.replace(/_{2,}/g," ").replace(/\(.*?\)/g," ").replace(/\u2014/g," ").trim();
+  return s || (d.q.split("→")[0]||d.a).trim();
+}
+function sayItem(){
+  const it=SESS&&SESS.list[SESS.i]; if(!it||!("speechSynthesis" in window)) return;
+  try{ window.speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(listenText(it.drill)); u.lang="en-US"; u.rate=.9; window.speechSynthesis.speak(u); }catch(e){}
+}
+function revealQ(){ const el=$("#qText"); if(el) el.style.display="block"; }
+function qfmt(q){ return esc(q).replace(/\u201c([^\u201d]*)\u201d/g,'<span class="quote">\u201c$1\u201d</span>'); }
+function showHint(){ const item=SESS&&SESS.list[SESS.i]; const el=$("#hint"); if(el&&item&&item.drill.hint) el.textContent="↳ "+item.drill.hint; }
+function choose(i){
+  if(ANS) return;
+  SEL=i;
+  document.querySelectorAll("#drillBody .opt").forEach((b,j)=>b.classList.toggle("sel",j===i));
+  $("#dBtn").disabled=false;
+}
+function typeInput(){ const v=$("#dInp"); $("#dBtn").disabled=!v||!v.value.trim(); }
+function renderBuild(){
+  const s=$("#slots"), b=$("#bank");
+  if(s) s.innerHTML=BUILD.slots.length?BUILD.slots.map((t,i)=>`<button class="tok slot" onclick="slotOut(${i})">${esc(t.w)}</button>`).join(""):`<span class="ph">aşağıdaki kelimelere dokun</span>`;
+  if(b) b.innerHTML=BUILD.bank.map((t,i)=>`<button class="tok" onclick="slotIn(${i})">${esc(t.w)}</button>`).join("");
+  const btn=$("#dBtn"); if(btn) btn.disabled=BUILD.slots.length!==BUILD.tokens.length;
+}
+function slotIn(i){ if(ANS) return; const t=BUILD.bank.splice(i,1)[0]; if(t) BUILD.slots.push(t); renderBuild(); }
+function slotOut(i){ if(ANS) return; const t=BUILD.slots.splice(i,1)[0]; if(t) BUILD.bank.push(t); renderBuild(); }
+
+function drillAction(){
+  if(!SESS) return;
+  if(ANS) return nextDrill();
+  const item=SESS.list[SESS.i], d=item.drill;
+  let ok=false, given="";
+  if(d.kind==="choice"){
+    if(SEL<0) return;
+    ok=(SEL===d.correct); given=d.choices[SEL];
+  } else if(d.kind==="build"){
+    if(BUILD.slots.length!==BUILD.tokens.length) return;
+    given=BUILD.slots.map(t=>t.w).join(" ");
+    ok=compare(given,d.a);
+  } else {
+    const v=$("#dInp"); given=v?v.value.trim():"";
+    if(!given) return;
+    ok=compare(given,d.a);
+    if(v){ v.disabled=true; v.classList.add(ok?"ok":"no"); }
+  }
+  ANS=true;
+  const fb=$("#dFb"), btn=$("#dBtn");
+  // mark choices
+  if(d.kind==="choice"){
+    document.querySelectorAll("#drillBody .opt").forEach((b,j)=>{
+      b.disabled=true; b.classList.remove("sel");
+      if(j===d.correct) b.classList.add("ok"); else if(j===SEL) b.classList.add("no");
+    });
+  }
+  if(d.kind==="build"){
+    document.querySelectorAll("#slots .tok").forEach(b=>b.disabled=true);
+  }
+  const {card,prevBox}=schedule(item, ok);
+  if(ok){
+    SESS.correct++; SESS.scheduled++;
+    const pr=praise();
+    fb.className="fb ok";
+    if(card.box>=MASTER_BOX && prevBox<MASTER_BOX){ SESS.newlyMastered++; fb.innerHTML='✓ '+esc(pr)+' <span style="color:var(--acc)">🪨 kalıcı</span>'; }
+    else fb.textContent="✓ "+pr;
+  } else {
+    fb.className="fb no"; fb.innerHTML='✗ Doğrusu: <span class="correct">'+esc(d.a)+'</span>'
+      +(d.hint?`<div style="color:var(--dim);font-family:var(--mono);font-size:12px;font-weight:400;margin-top:5px">${esc(d.hint)}</div>`:"");
+  }
+  SESS.rows.push({item,ok,given,answer:d.a,q:d.q});
+  btn.textContent="Devam"; btn.disabled=false;
+  $("#dBar").style.width=((SESS.i+1)/SESS.list.length*100)+"%";
+}
+function praise(){ const a=["Temiz.","Form iyi.","Şak şak.","Oldu.","Aynen.","Doğru."]; return a[(Math.random()*a.length)|0]; }
+function nextDrill(){ if(!SESS) return; SESS.i++; renderDrill(); }
+function quitDrill(){
+  if(!SESS) return go("home");
+  SESS=null; go("home"); renderHome();
+}
+
+/* ============ FINISH ============ */
+function finishSession(){
+  if(!SESS) return go("home");
+  const total=SESS.list.length||1;
+  const pct=Math.round(SESS.correct/total*100);
+  const gain=SESS.correct*10;
+  ST.xp+=gain;
+
+  if(SESS.mode==="daily"){
+    if(ST.dailyDone!==today()){
+      ST.streak=(ST.lastDay===yesterday()?ST.streak+1:1);
+      ST.lastDay=today(); ST.dailyDone=today();
+    }
+  }
+  save();
+
+  const big=$("#fPct");
+  big.textContent=pct+"%";
+  big.className="big "+(pct>=70?"pass":"fail");
+  const topicNote=(SESS.mode==="topic" && SESS.topicId && TOPICS.find(t=>t.id===SESS.topicId))?(" · "+topicStats(TOPICS.find(t=>t.id===SESS.topicId)).pct+"% kalıcı"):"";
+  $("#fSub").textContent=SESS.correct+" / "+total+" doğru · "+SESS.title+topicNote;
+  $("#fXp").textContent="+"+gain+" XP";
+  const fm=$("#fMeta");
+  if(fm){
+    const bits=[];
+    if(SESS.newlyMastered) bits.push(`<div class="mfrock">🪨 ${SESS.newlyMastered} kart kalıcı hâle geldi</div>`);
+    if(SESS.scheduled) bits.push(`<div>📅 ${SESS.scheduled} kart takvime atandı</div>`);
+    if(!bits.length) bits.push(`<div>İlk cevaplar bugün — tekrar yarın başlar</div>`);
+    fm.innerHTML=bits.join("");
+  }
+  const wrongRows=SESS.rows.filter(r=>!r.ok);
+  $("#fWeak").innerHTML=wrongRows.length
+    ? `<div class="sect-lbl"><span>Tekrar et</span><span>${wrongRows.length}</span></div>`+
+      wrongRows.map(r=>`<div class="wi"><div class="wq">${esc(r.q)}</div><div class="wa"><b>${esc(r.answer)}</b></div></div>`).join("")
+    : `<div class="empty">Hepsi temiz. Bu set oturdu. 💪</div>`;
+  $("#fStreak").textContent="🔥 "+effStreak();
+  LAST_SESSION=SESS; SESS=null;
+  go("finish");
+}
+let LAST_SESSION=null;
+function retrySession(){
+  if(!LAST_SESSION) return go("home");
+  // zayıf olanları tekrar, yoksa hepsini
+  const wrongs=LAST_SESSION.rows.filter(r=>!r.ok).map(r=>r.item);
+  const list=wrongs.length?shuffle(wrongs.slice()):LAST_SESSION.list;
+  openSession({mode:LAST_SESSION.mode,topicId:LAST_SESSION.topicId,title:LAST_SESSION.title,list});
+}
+function syncStreakPills(){
+  const s=effStreak();
+  ["#learnStreak","#dStreak","#fStreak"].forEach(sel=>{ const el=$(sel); if(el) el.textContent="🔥 "+s; });
+}
+
+/* ============ boot ============ */
+renderHome();
+window.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if($("#drill").classList.contains("on")) quitDrill(); } });
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>

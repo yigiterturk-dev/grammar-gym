@@ -1,0 +1,73 @@
+# Grammar Gym
+
+Ağır İngilizce gramerini **drill** ederek oturtmak için küçük, tek-dosya bir antrenman uygulaması.
+Duolingo'nun yapmadığı şeyi yapar: grameri **açıkça** anlatır, sonra **şak şak** örnek + dönüştürme
+sorusuyla reflekse çevirir.
+
+Canlı hedef: statik (GitHub Pages / herhangi bir static host).
+
+## Ne var
+
+- **11 konu**, 90 drill:
+  - Reported Speech · İfadeler (B1) · Sorular (B1) · Emir & Rica (B2)
+  - Passive Voice (B2) · Conditionals & Wish (B2) · Modals of Deduction (C1) · Relative Clauses (B2)
+  - Articles · a/an/the (B2) · Gerund vs Infinitive (B2) · Causative · have/get done (B2) · Inversion & Emphasis (C1)
+- Her konuda: **kural** + **coach notu** + **şak şak örnekler** (from → to + dönüşüm notu) + drill seti.
+- 3 drill tipi: **type** (serbest yazım), **choice** (seçenek), **build** (kelime diz).
+- **3 çalışma modu** (ev ekranında seçilir, kalıcı):
+  - **Yazılı** — normal, İngilizce kaynak görünür.
+  - **Dinleme** — üretim drill'lerinde (reported sözü + build cümleleri) metin gizlenir, cümle
+    TTS ile okunur; dinleyip yazarsın. Her drill'de `🔊` ile tekrar dinlenebilir.
+  - **Üretim (TR→EN)** — Türkçe cümle verilir, İngilizcesini üretirsin (reported speech + inversion).
+- Günlük antrenman (12 karışık drill), streak, XP, seviye.
+- **Kalıcı öğrenme (SRS / Leitner):** her drill bir kutuya girer. Doğru yaptıkça
+  `0→1→3→7→16→35` gün aralığıyla ileri atılır; yanlışta bir kutu geri düşer ve
+  hemen tekrar kuyruğuna girer. 3. kutu = **"kalıcı"**.
+  - Ev **"vadesi gelen tekrar"**i öne çıkarır; günlük set önce tekrarları, sonra
+    yeni kartları verir (interleaving).
+  - Her konuda **ustalık %**'si ve `x/y kalıcı` sayacı; üstte `N/90 kalıcı`.
+  - Doğru cevap bir kartı kalıcı yaptığında anlık `🪨 kalıcı` ve bitişte takvim özeti.
+- Cevap karşılaştırma toleranslı: büyük/küçük harf, noktalama, kısaltmalar (didn't = did not),
+  opsiyonel **"that"** yok sayılır.
+- Offline (service worker) · PWA · Türkçe arayüz.
+- Backend yok. Tüm ilerleme `localStorage` (`gg_v1`).
+
+## Çalıştırma
+
+```bash
+cd ~/projects/grammar-gym
+python3 -m http.server 8799      # sonra: http://localhost:8799
+```
+`index.html`'i doğrudan açmak da çalışır (içerik `content.js` script etiketiyle yüklendiği için
+`file://` fetch sorunu olmaz); SW yalnızca http(s)'te devreye girer.
+
+## İçerik ekleme / düzenleme
+
+Tüm müfredat `content.js` içinde `window.GRAMMAR.topics` dizisidir. Bir konu:
+
+```js
+{
+  id: "rep-statements", lvl: "B1", title: "...", titleEn: "...", goal: "...", coach: "...",
+  rule: "...",
+  examples: [{ from: "\u201cI'm tired,\u201d she said.", to: "She said she was tired.", note: "am → was" }],
+  drills: [
+    { kind: "type",   q: "...", a: "he said he was ready", hint: "am → was" },
+    { kind: "choice", q: "...", choices: ["can","could"], correct: 1, hint: "can → could" },
+    { kind: "build",  q: "...", a: "he said he didn't understand", hint: "don't → didn't" }
+  ]
+}
+```
+
+- `type` / `build` için `a` **kanonik cevap**tır; `build` bunu kelimelere bölüp karıştırır.
+- `choice` için `correct` sıfır-tabanlı indekstir.
+- Cevapları noktalamasız, düz yaz (kontraksiyon serbest — karşılaştırıcı genişletir).
+
+## Dosyalar
+
+```
+index.html            tüm uygulama (markup + stil + mantık)
+content.js            müfredat (window.GRAMMAR)
+manifest.webmanifest  PWA
+sw.js                 offline cache
+icon.svg
+```
