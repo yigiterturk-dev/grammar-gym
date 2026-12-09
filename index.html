@@ -407,6 +407,7 @@ body{
         <button class="btn sm" onclick="testVoice()">🔊 Dene</button>
       </div>
       <div class="srange"><span>Hız</span><input type="range" id="rateRange" min="0.7" max="1.15" step="0.05" oninput="setRate(this.value)"></div>
+      <div class="fnote" style="margin-top:10px;line-height:1.5">Ücretsiz en iyi ses: <b>Microsoft Edge</b>'deki "Natural / Online" sesleri · <b>macOS</b>: Sistem Ayarları → Erişilebilirlik → Konuşulan İçerik'ten Enhanced/Premium ses indir (ücretsiz).</div>
     </div>
     <div class="card" style="margin-top:16px">
       <div class="k">Veri</div>
@@ -666,14 +667,27 @@ function resetData(){
 }
 
 /* ---- ses ayarları ---- */
+function voiceScore(v){
+  const n=(v.name||"").toLowerCase(), l=(v.lang||"").toLowerCase();
+  let s=0;
+  if(/natural|online|neural|premium|enhanced|wavenet/.test(n)) s+=120;
+  if(n.includes("google")) s+=60;
+  if(l.startsWith("en-us")) s+=30; else if(l.startsWith("en-gb")) s+=22; else if(l.startsWith("en")) s+=15;
+  if(/aria|jenny|ava|samantha|karen|daniel|serena|zoe|guy|emma|brian/.test(n)) s+=10;
+  if(/compact|eloquence|novelty|albert|bad news|good news|bells|bubbles|jester|organ|superstar|trinoids|whisper|zarvox|bahh|boing|cellos/.test(n)) s-=300;
+  return s;
+}
 function fillVoices(){
   const sel=$("#voiceSel"); if(!sel) return;
   let vs=[];
   try{ vs=(window.speechSynthesis?window.speechSynthesis.getVoices():[]).filter(v=>/^en/i.test(v.lang||"")); }catch(e){}
+  vs=vs.slice().sort((a,b)=>voiceScore(b)-voiceScore(a));
+  const best=pickVoice();
   if(!vs.length){ sel.innerHTML='<option value="">Ses bulunamadı</option>'; }
   else{
     const cur=ST.voice||"";
-    sel.innerHTML='<option value="">Otomatik (en iyi)</option>'+vs.map(v=>`<option value="${esc(v.name)}"${v.name===cur?" selected":""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("");
+    sel.innerHTML='<option value="">Otomatik (en iyi'+(best?" — "+esc(best.name):"")+')</option>'
+      +vs.map(v=>`<option value="${esc(v.name)}"${v.name===cur?" selected":""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("");
   }
   const rr=$("#rateRange"); if(rr) rr.value=ST.rate||0.92;
 }
@@ -818,10 +832,9 @@ function listenText(d){
 }
 function pickVoice(){
   try{
-    const vs=window.speechSynthesis.getVoices()||[];
-    const pref=["Google US English","Microsoft Aria","Microsoft Jenny","Samantha","Karen","Daniel","Google UK English Female"];
-    for(const name of pref){ const v=vs.find(x=>x.name&&x.name.includes(name)); if(v) return v; }
-    return vs.find(x=>/^en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang))||null;
+    const vs=(window.speechSynthesis.getVoices()||[]).filter(v=>/^en/i.test(v.lang||""));
+    if(!vs.length) return null;
+    return vs.slice().sort((a,b)=>voiceScore(b)-voiceScore(a))[0];
   }catch(e){ return null; }
 }
 function voiceFor(){

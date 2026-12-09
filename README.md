@@ -45,6 +45,14 @@ Canlı hedef: statik (GitHub Pages / herhangi bir static host).
 - Offline (service worker) · PWA · Türkçe arayüz.
 - Backend yok. Tüm ilerleme `localStorage` (`gg_v1`).
 
+## Ses — ücretsiz seçenekler
+
+Tarayıcı/OS TTS kullanılır; **ElevenLabs gerekmez.**
+- **Edge "Natural / Online" sesleri** — ücretsiz, neural kalitesi (Edge'de aç → İlerleme → Ses).
+- **macOS/iOS Enhanced & Premium sesler** — ücretsiz indirilir (Sistem Ayarları → Erişilebilirlik → Konuşulan İçerik).
+- API/harici: **Azure Neural TTS ücretsiz katmanı (0,5M karakter/ay)**, **OpenAI tts-1** (~$0.015/1k karakter), yerel **Piper** ($0, offline, önceden üret).
+- Otomatik seçim en iyi sesi (Natural/Online/Premium/Enhanced) tercih eder; hız ayarı da var.
+
 ## Testler
 
 ```bash

@@ -1,4 +1,4 @@
-const CACHE = "grammar-gym-v12";
+const CACHE = "grammar-gym-v13";
 const ASSETS = ["./", "./index.html", "./content.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", e => {
