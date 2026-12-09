@@ -8,7 +8,7 @@ Canlı hedef: statik (GitHub Pages / herhangi bir static host).
 
 ## Ne var
 
-- **11 konu**, 90 drill:
+- **11 konu**, 98 drill:
   - Reported Speech · İfadeler (B1) · Sorular (B1) · Emir & Rica (B2)
   - Passive Voice (B2) · Conditionals & Wish (B2) · Modals of Deduction (C1) · Relative Clauses (B2)
   - Articles · a/an/the (B2) · Gerund vs Infinitive (B2) · Causative · have/get done (B2) · Inversion & Emphasis (C1)
@@ -18,7 +18,8 @@ Canlı hedef: statik (GitHub Pages / herhangi bir static host).
   - **Yazılı** — normal, İngilizce kaynak görünür.
   - **Dinleme** — üretim drill'lerinde (reported sözü + build cümleleri) metin gizlenir, cümle
     TTS ile okunur; dinleyip yazarsın. Her drill'de `🔊` ile tekrar dinlenebilir.
-  - **Üretim (TR→EN)** — Türkçe cümle verilir, İngilizcesini üretirsin (reported speech + inversion).
+  - **Üretim (TR→EN)** — Türkçe cümle verilir, İngilizcesini üretirsin (reported speech, passive,
+    conditionals, deduction, relative, causative, inversion; type ve build drill'lerinde).
 - Günlük antrenman (12 karışık drill), streak, XP, seviye.
 - **Kalıcı öğrenme (SRS / Leitner):** her drill bir kutuya girer. Doğru yaptıkça
   `0→1→3→7→16→35` gün aralığıyla ileri atılır; yanlışta bir kutu geri düşer ve
@@ -27,8 +28,9 @@ Canlı hedef: statik (GitHub Pages / herhangi bir static host).
     yeni kartları verir (interleaving).
   - Her konuda **ustalık %**'si ve `x/y kalıcı` sayacı; üstte `N/90 kalıcı`.
   - Doğru cevap bir kartı kalıcı yaptığında anlık `🪨 kalıcı` ve bitişte takvim özeti.
-- **İlerleme ekranı:** kalıcılık halkası (N/90), doğruluk %, toplam cevap, **önümüzdeki 7 gün
+- **İlerleme ekranı:** kalıcılık halkası (N/98), doğruluk %, toplam cevap, **önümüzdeki 7 gün
   tekrar takvimi** (bar grafik) ve konu bazında kalıcılık.
+- **Haftalık hedef** — son 7 günün eğitim günleri, `X/5 gün` çubuğu (ev + ilerleme ekranı).
 - Cevap karşılaştırma toleranslı: büyük/küçük harf, noktalama, kısaltmalar (didn't = did not),
   opsiyonel **"that"** yok sayılır.
 - Offline (service worker) · PWA · Türkçe arayüz.

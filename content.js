@@ -355,3 +355,43 @@ window.GRAMMAR = {
   }));
   window.GRAMMAR.productionCount=n;
 })();
+
+/* ---- build drill'lerin Türkçesi → üretim modunda build de çalışsın ---- */
+(function(){
+  const TR_BUILD={
+    "rep-statements|he said he didn't understand":"Anlamadığını söyledi.",
+    "rep-questions|she asked what i wanted":"Ne istediğimi sordu.",
+    "rep-commands|he told us not to touch it":"Bize ona dokunmamamızı söyledi.",
+    "rep-commands|she asked me to wait for her":"Benden onu beklememi istedi.",
+    "causative|i had my hair cut yesterday":"Dün saçımı kestirdim.",
+    "causative|she got her phone fixed":"Telefonunu tamir ettirdi.",
+    "inversion|never have i seen this before":"Bunu daha önce hiç görmemiştim.",
+    "relative|the film that we watched was boring":"İzlediğimiz film sıkıcıydı.",
+    "conditionals|if i were you i would apologize":"Yerinde olsam özür dilerdim."
+  };
+  window.GRAMMAR.topics.forEach(t=>t.drills.forEach(d=>{ const k=t.id+"|"+d.a; if(TR_BUILD[k]) d.tr=TR_BUILD[k]; }));
+})();
+
+/* ---- ek üretim cümleleri (tam cümle dönüşüm drill'leri; her modda çalışır) ---- */
+(function(){
+  const EXTRA={
+    passive:[
+      { kind:"type", q:"Passive: They clean the office every morning.", a:"the office is cleaned every morning", tr:"Ofis her sabah temizlenir.", hint:"present passive: is + V3" },
+      { kind:"type", q:"Passive: They will publish the report tomorrow.", a:"the report will be published tomorrow", tr:"Rapor yarın yayımlanacak.", hint:"will be + V3" }
+    ],
+    conditionals:[
+      { kind:"type", q:"2nd conditional (If + past, would): I am not rich, so I don't travel.", a:"if i were rich i would travel", tr:"Zengin olsaydım seyahat ederdim.", hint:"if I were..., I would..." },
+      { kind:"type", q:"3rd conditional (If + had done, would have done): I didn't study, so I failed.", a:"if i had studied i would have passed", tr:"Çalışsaydım geçerdim.", hint:"had + V3 → would have + V3" }
+    ],
+    deduction:[
+      { kind:"type", q:"Deduction: The ground is wet. (it / rain / last night)", a:"it must have rained", tr:"Gece yağmur yağmış olmalı.", hint:"must have + V3" },
+      { kind:"type", q:"Deduction: She isn't answering. (she / leave / her phone)", a:"she must have left her phone", tr:"Telefonunu bırakmış olmalı.", hint:"must have + V3" }
+    ],
+    relative:[
+      { kind:"type", q:"Combine: I met a woman. She speaks five languages.", a:"i met a woman who speaks five languages", tr:"Beş dil konuşan bir kadınla tanıştım.", hint:"who + fiil" },
+      { kind:"type", q:"Combine: This is the house. Its roof is red.", a:"this is the house whose roof is red", tr:"Bu, çatısı kırmızı olan ev.", hint:"whose + isim" }
+    ]
+  };
+  window.GRAMMAR.topics.forEach(t=>{ const arr=EXTRA[t.id]; if(arr) arr.forEach(d=>t.drills.push(d)); });
+  window.GRAMMAR.extraCount=Object.values(EXTRA).reduce((a,x)=>a+x.length,0);
+})();

@@ -214,6 +214,14 @@ body{
 .fcnt{font-family:var(--mono); font-size:11px; color:var(--dim); font-weight:600}
 .fnote{font-family:var(--mono); font-size:11.5px; color:var(--dim); margin-top:8px}
 #sTopics .topic{margin-bottom:7px}
+
+/* ---- haftalık hedef ---- */
+.weekgoal{margin:0 0 16px}
+.wg-top{display:flex; justify-content:space-between; align-items:baseline; font-family:var(--mono); font-size:12px; color:var(--dim); margin-bottom:7px}
+.wg-top b{color:var(--ink)}
+.wg-dots{display:flex; gap:6px}
+.wgd{flex:1; height:8px; border-radius:99px; background:#262a33}
+.wgd.on{background:var(--ok)}
 </style>
 </head>
 <body>
@@ -231,6 +239,7 @@ body{
       <h1>Ağır grameri terle.</h1>
       <p>kural değil refleks. her gün kısa, yoğun, şak şak.</p>
     </div>
+    <div class="weekgoal" id="weekGoal"></div>
     <button class="daily" id="dailyCard" onclick="startDaily()">
       <span class="ring" id="dailyRing">▶</span>
       <span class="t"><b id="dailyTitle">Bugünün antrenmanı</b><small id="dailySub">12 drill · karışık</small></span>
@@ -331,6 +340,7 @@ body{
         <div><b id="sSeen">0</b><span>toplam cevap</span></div>
       </div>
     </div>
+    <div class="weekgoal" id="sWeekGoal"></div>
     <div class="card">
       <div class="k">Önümüzdeki 7 gün · tekrar takvimi</div>
       <div class="forecast" id="sWeek"></div>
@@ -350,8 +360,8 @@ function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMon
 function yesterday(){ const d=new Date(Date.now()-864e5); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 let ST=load();
 function load(){
-  try{ const s=JSON.parse(localStorage.getItem(LSKEY)); if(s&&typeof s==="object"){ s.topics=s.topics||{}; return s; } }catch(e){}
-  return { xp:0, streak:0, lastDay:"", dailyDone:"", mode:"read", topics:{} };
+  try{ const s=JSON.parse(localStorage.getItem(LSKEY)); if(s&&typeof s==="object"){ s.topics=s.topics||{}; s.days=Array.isArray(s.days)?s.days:[]; return s; } }catch(e){}
+  return { xp:0, streak:0, lastDay:"", dailyDone:"", mode:"read", days:[], topics:{} };
 }
 function save(){ try{ localStorage.setItem(LSKEY, JSON.stringify(ST)); }catch(e){} }
 function topState(id){ const st=ST.topics[id]||(ST.topics[id]={}); if(!st.cards) st.cards={}; return st; }
@@ -384,6 +394,19 @@ function allItems(){ const out=[]; TOPICS.forEach(t=>t.drills.forEach((d,di)=>ou
 function dueItems(){ const t=today(); return allItems().filter(it=>{ const c=cardOf(it.ti,it.di); return c && c.seen>0 && c.due && c.due<=t; }); }
 function unseenItems(){ return allItems().filter(it=>{ const c=cardOf(it.ti,it.di); return !c || c.seen===0; }); }
 function masteredTotal(){ let m=0,tt=0; TOPICS.forEach(t=>{ const s=topicStats(t); m+=s.mastered; tt+=s.total; }); return {m,tt}; }
+
+/* ---- haftalık hedef ---- */
+const GOAL_WEEK=5;
+function markDay(){ const t=today(); if(!Array.isArray(ST.days)) ST.days=[]; if(!ST.days.includes(t)){ ST.days.push(t); if(ST.days.length>60) ST.days=ST.days.slice(-60); } }
+function weekInfo(){
+  const set=new Set(ST.days||[]), cells=[];
+  for(let i=6;i>=0;i--){ const dd=addDays(today(),-i); cells.push({date:dd, done:set.has(dd)}); }
+  return { cells, count:cells.filter(c=>c.done).length, goal:GOAL_WEEK };
+}
+function weekGoalHTML(wk){
+  return `<div class="wg-top"><span>Bu hafta</span><b>${wk.count}/${wk.goal} gün</b></div>
+    <div class="wg-dots">${wk.cells.map(c=>`<span class="wgd ${c.done?'on':''}"></span>`).join("")}</div>`;
+}
 
 const TOPICS = window.GRAMMAR.topics;
 const $=s=>document.querySelector(s);
@@ -422,6 +445,7 @@ function renderHome(){
   $("#hStreak").textContent=effStreak();
   $("#hLvl").textContent=level();
   $("#hXp").textContent=ST.xp;
+  const wg=$("#weekGoal"); if(wg) wg.innerHTML=weekGoalHTML(weekInfo());
   const doneToday=ST.dailyDone===today();
   const due=dueItems().length, unseen=unseenItems().length;
   const dc=$("#dailyCard");
@@ -482,6 +506,7 @@ function statsData(){
 function openStats(){ go("stats"); renderStats(); syncStreakPills(); }
 function renderStats(){
   const d=statsData(), pct=d.total?Math.round(100*d.mastered/d.total):0;
+  $("#sWeekGoal").innerHTML=weekGoalHTML(weekInfo());
   $("#sMastered").textContent=d.mastered;
   $("#sAcc").textContent=d.acc+"%";
   $("#sSeen").textContent=d.seen;
@@ -587,7 +612,7 @@ function renderDrill(){
   const body=$("#drillBody");
   const mode=MODE();
   const canListen=isListenable(d);
-  const canProduce=(mode==="produce" && d.kind==="type" && !!d.tr);
+  const canProduce=(mode==="produce" && !!d.tr && (d.kind==="type"||d.kind==="build"));
   const listenMode=(mode==="listen" && canListen && (d.kind==="type"||d.kind==="build"));
   const sayBtn=(canListen && !listenMode && !canProduce)?`<button class="saybtn" onclick="sayItem()" aria-label="Dinle">🔊</button>`:"";
   const eyebrow=item.topic?`<div class="eyebrow">${esc(item.topic.title)} <span class="lv">${item.topic.lvl}</span>${sayBtn}</div>`:(sayBtn?`<div class="eyebrow">${sayBtn}</div>`:"");
@@ -721,6 +746,7 @@ function finishSession(){
       ST.lastDay=today(); ST.dailyDone=today();
     }
   }
+  markDay();
   save();
 
   const big=$("#fPct");
