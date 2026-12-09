@@ -238,6 +238,10 @@ body{
 .wg-dots{display:flex; gap:6px}
 .wgd{flex:1; height:8px; border-radius:99px; background:#262a33}
 .wgd.on{background:var(--ok)}
+.heat{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin:4px 0 8px}
+.heat .c{aspect-ratio:1; border-radius:4px; background:#20232b}
+.heat .c.on{background:var(--ok)}
+.heat .c.today{outline:2px solid var(--acc); outline-offset:1px}
 .srange{display:flex; align-items:center; gap:10px; margin-top:10px; font-family:var(--mono); font-size:12px; color:var(--dim)}
 .srange input[type=range]{flex:1; accent-color:var(--acc)}
 .searchfield{padding:11px 13px; font-size:14px; margin:0 0 10px}
@@ -392,6 +396,11 @@ body{
       <div class="forecast" id="sWeek"></div>
       <div class="fnote" id="sWeekNote"></div>
     </div>
+    <div class="card" style="margin-top:16px">
+      <div class="k">Son 5 hafta · antrenman</div>
+      <div class="heat" id="sHeat"></div>
+      <div class="fnote" id="sHeatNote"></div>
+    </div>
     <div class="sect-lbl"><span>Konu bazında kalıcılık</span><span id="sHint">3. kutu = kalıcı</span></div>
     <div id="sTopics"></div>
     <div class="card" id="leechCard" style="margin-top:16px; display:none">
@@ -402,6 +411,10 @@ body{
     <div class="card" style="margin-top:16px">
       <div class="k">Rozetler · <span id="badgeCount">0/0</span></div>
       <div class="badges" id="sBadges"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="k">Sınav geçmişi</div>
+      <div class="fnote" id="sExams"></div>
     </div>
     <div class="card" style="margin-top:16px">
       <div class="k">Ses</div>
@@ -440,8 +453,8 @@ function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMon
 function yesterday(){ const d=new Date(Date.now()-864e5); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 let ST=load();
 function load(){
-  try{ const s=JSON.parse(localStorage.getItem(LSKEY)); if(s&&typeof s==="object"){ s.topics=s.topics||{}; s.days=Array.isArray(s.days)?s.days:[]; return s; } }catch(e){}
-  return { xp:0, streak:0, lastDay:"", dailyDone:"", mode:"read", days:[], rate:0.92, voice:"", topics:{} };
+  try{ const s=JSON.parse(localStorage.getItem(LSKEY)); if(s&&typeof s==="object"){ s.topics=s.topics||{}; s.days=Array.isArray(s.days)?s.days:[]; s.exams=Array.isArray(s.exams)?s.exams:[]; return s; } }catch(e){}
+  return { xp:0, streak:0, lastDay:"", dailyDone:"", mode:"read", days:[], rate:0.92, voice:"", exams:[], topics:{} };
 }
 function save(){ try{ localStorage.setItem(LSKEY, JSON.stringify(ST)); }catch(e){} }
 function topState(id){ const st=ST.topics[id]||(ST.topics[id]={}); if(!st.cards) st.cards={}; return st; }
@@ -465,10 +478,10 @@ function schedule(item, ok){
   return {card:c, prevBox};
 }
 function topicStats(t){
-  const st=topState(t.id); let sum=0, mastered=0;
-  t.drills.forEach((d,di)=>{ const c=st.cards[di]; const b=c?c.box:0; sum+=Math.min(b,MASTER_BOX); if(c&&c.box>=MASTER_BOX) mastered++; });
+  const st=topState(t.id); let sum=0, mastered=0, seen=0, ok=0;
+  t.drills.forEach((d,di)=>{ const c=st.cards[di]; const b=c?c.box:0; sum+=Math.min(b,MASTER_BOX); if(c&&c.box>=MASTER_BOX) mastered++; if(c){ seen+=c.seen||0; ok+=c.ok||0; } });
   const total=t.drills.length;
-  return { pct: total?Math.round(100*sum/(MASTER_BOX*total)):0, mastered, total };
+  return { pct: total?Math.round(100*sum/(MASTER_BOX*total)):0, mastered, total, acc: seen?Math.round(100*ok/seen):0, seen };
 }
 function allItems(){ const out=[]; TOPICS.forEach(t=>t.drills.forEach((d,di)=>out.push(itemOf(t,di)))); return out; }
 function dueItems(){ const t=today(); return allItems().filter(it=>{ const c=cardOf(it.ti,it.di); return c && c.seen>0 && c.due && c.due<=t; }); }
@@ -627,7 +640,7 @@ function renderStats(){
     const s=topicStats(tp), full=s.mastered===s.total;
     return `<button class="topic ${full?'done':''}" onclick="openTopic('${tp.id}')">
       <span class="lvl">${tp.lvl}</span>
-      <span class="mid"><b>${esc(tp.title)}</b><span class="bar"><i style="width:${s.pct}%"></i></span><span class="mnote">${s.mastered}/${s.total} kalıcı</span></span>
+      <span class="mid"><b>${esc(tp.title)}</b><span class="bar"><i style="width:${s.pct}%"></i></span><span class="mnote">${s.mastered}/${s.total} kalıcı${s.seen?` · %${s.acc} doğru`:""}</span></span>
       <span class="pct">${full?"✓":s.pct+"%"}</span>
       <span class="chev">›</span></button>`;
   }).join("");
@@ -639,6 +652,15 @@ function renderStats(){
   const ib=$("#installBtn"); if(ib) ib.style.display=deferredPrompt?"inline-block":"none";
   const lc=leeches(), lcCard=$("#leechCard");
   if(lcCard){ lcCard.style.display=lc.length?"block":"none"; const ln=$("#leechNote"); if(ln&&lc.length) ln.textContent=lc.length+" kart sürekli zorluyor (düşük kutu, sık yanlış)."; }
+  const dset=new Set(ST.days||[]);
+  let cells="", trained35=0;
+  for(let i=34;i>=0;i--){ const dd=addDays(today(),-i); const on=dset.has(dd); if(on) trained35++; cells+=`<div class="c ${on?'on':''} ${dd===today()?'today':''}" title="${dd}"></div>`; }
+  const hh=$("#sHeat"); if(hh) hh.innerHTML=cells;
+  const hn=$("#sHeatNote"); if(hn) hn.textContent=trained35+" gün antrenman · son 35 gün";
+  const ex=(ST.exams||[]); const exEl=$("#sExams");
+  if(exEl) exEl.innerHTML = ex.length
+    ? ex.slice(0,6).map(e=>`<div>${esc(e.date||"")} · %${e.pct} · <b style="color:var(--acc)">${esc(e.lvl||"")}</b></div>`).join("")
+    : "Henüz seviye testi yok — ev'den “🎯 Seviye testi”.";
 }
 
 /* ---- veri: yedekle / geri yükle / sıfırla ---- */
@@ -983,6 +1005,8 @@ function finishSession(){
   if(fm){
     if(SESS.mode==="exam"){
       const lv=examLevel(pct), lvmap={};
+      ST.exams=Array.isArray(ST.exams)?ST.exams:[];
+      ST.exams.unshift({pct,lvl:lv,date:today()}); if(ST.exams.length>8) ST.exams.length=8; save();
       SESS.rows.forEach(r=>{ const L=(r.item&&r.item.topic&&r.item.topic.lvl)||"?"; lvmap[L]=lvmap[L]||{c:0,t:0}; lvmap[L].t++; if(r.ok) lvmap[L].c++; });
       const order=["A1","A2","B1","B2","C1"].filter(L=>lvmap[L]);
       fm.innerHTML=`<div class="mfrock">🎯 Tahmini seviye: ${lv}</div>`
