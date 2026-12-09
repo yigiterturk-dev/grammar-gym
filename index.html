@@ -194,6 +194,26 @@ body{
 .listenbig:active{transform:scale(.95)}
 .listentip{font-weight:600; color:var(--ink); font-size:15px}
 .revealbtn{background:none; border:none; color:var(--dim); font-family:var(--mono); font-size:12px; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+
+/* ---- istatistik / takvim ---- */
+.stathead{display:flex; align-items:center; gap:20px; margin:8px 0 18px}
+.ringwrap{position:relative; flex:0 0 auto; width:120px; height:120px}
+.ringtxt{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center}
+.ringtxt b{font-family:var(--mono); font-size:26px; letter-spacing:-1px}
+.ringtxt small{font-family:var(--mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--faint)}
+.statnums{flex:1; display:flex; flex-direction:column; gap:10px}
+.statnums div{display:flex; align-items:baseline; gap:8px}
+.statnums b{font-family:var(--mono); font-size:20px; color:var(--ink)}
+.statnums span{font-size:12px; color:var(--dim)}
+.forecast{display:flex; align-items:flex-end; gap:8px; height:110px; margin:8px 0 4px}
+.fcol{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%}
+.fbar{flex:1; width:100%; display:flex; align-items:flex-end; background:#20232b; border-radius:6px; overflow:hidden}
+.fbar i{display:block; width:100%; background:var(--acc); border-radius:6px; min-height:2px; transition:height .4s}
+.fcol.today .fbar i{background:var(--ok)}
+.fday{font-family:var(--mono); font-size:10px; color:var(--faint); letter-spacing:.3px}
+.fcnt{font-family:var(--mono); font-size:11px; color:var(--dim); font-weight:600}
+.fnote{font-family:var(--mono); font-size:11.5px; color:var(--dim); margin-top:8px}
+#sTopics .topic{margin-bottom:7px}
 </style>
 </head>
 <body>
@@ -224,6 +244,11 @@ body{
     <div class="sect-lbl"><span>Programlar</span><span id="topicCount"></span></div>
     <div id="topicList"></div>
     <div id="reviewWrap"></div>
+    <button class="daily" onclick="openStats()" style="margin-top:16px;background:var(--panel);border-color:var(--line)">
+      <span class="ring" style="background:var(--panel2);color:var(--acc)">📊</span>
+      <span class="t"><b>Kalıcılık & tekrar takvimi</b><small id="statsSub">—</small></span>
+      <span class="go">AÇ</span>
+    </button>
   </section>
 
   <!-- ============ LEARN ============ -->
@@ -281,6 +306,39 @@ body{
       <button class="btn primary" onclick="retrySession()">Tekrar et</button>
       <button class="btn ghost" onclick="go('home');renderHome()">Yol</button>
     </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="screen" id="stats">
+    <div class="hd">
+      <div class="brand"><span class="a">Grammar</span> Gym</div>
+      <div class="stats"><span class="pill" id="sStreak">🔥 0</span></div>
+    </div>
+    <button class="back" onclick="go('home');renderHome()">← programlar</button>
+    <div class="stathead">
+      <div class="ringwrap">
+        <svg viewBox="0 0 120 120" width="120" height="120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#262a33" stroke-width="10"/>
+          <circle id="sRing" cx="60" cy="60" r="52" fill="none" stroke="var(--acc)" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"
+                  transform="rotate(-90 60 60)"/>
+        </svg>
+        <div class="ringtxt"><b id="sPct">0%</b><small>kalıcı</small></div>
+      </div>
+      <div class="statnums">
+        <div><b id="sMastered">0</b><span>kalıcı drill</span></div>
+        <div><b id="sAcc">0%</b><span>doğruluk</span></div>
+        <div><b id="sSeen">0</b><span>toplam cevap</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="k">Önümüzdeki 7 gün · tekrar takvimi</div>
+      <div class="forecast" id="sWeek"></div>
+      <div class="fnote" id="sWeekNote"></div>
+    </div>
+    <div class="sect-lbl"><span>Konu bazında kalıcılık</span><span id="sHint">3. kutu = kalıcı</span></div>
+    <div id="sTopics"></div>
+    <button class="btn primary" style="margin-top:14px" onclick="go('home');startDaily()">Günün tekrarını yap</button>
   </section>
 </div>
 
@@ -378,6 +436,8 @@ function renderHome(){
   renderTopics();
 
   document.querySelectorAll(".mbtn").forEach(b=>b.classList.toggle("on", b.dataset.mode===MODE()));
+  const gt=masteredTotal(); const ss=$("#statsSub");
+  if(ss) ss.textContent=gt.m+"/"+gt.tt+" kalıcı · bugün "+due+" tekrar";
 
   const rw=$("#reviewWrap");
   if(due>0 && doneToday){
@@ -405,6 +465,46 @@ function renderTopics(){
       <span class="pct">${full?"✓":s.pct+"%"}</span>
       <span class="chev">›</span>
     </button>`;
+  }).join("");
+}
+
+/* ---- istatistik / tekrar takvimi ---- */
+function statsData(){
+  const t=today(), cards=[];
+  TOPICS.forEach(tp=>tp.drills.forEach((d,di)=>{ const c=cardOf(tp.id,di); if(c&&c.seen>0) cards.push(c); }));
+  let seen=0,ok=0; cards.forEach(c=>{ seen+=c.seen; ok+=c.ok; });
+  let mastered=0; TOPICS.forEach(tp=>{ mastered+=topicStats(tp).mastered; });
+  const total=allItems().length;
+  const overdue=cards.filter(c=>c.due && c.due<=t).length;
+  const week=[]; for(let i=0;i<7;i++){ const dd=addDays(t,i); week.push(i===0?overdue:cards.filter(c=>c.due===dd).length); }
+  return {seen,ok,mastered,total,overdue,week,acc:seen?Math.round(100*ok/seen):0};
+}
+function openStats(){ go("stats"); renderStats(); syncStreakPills(); }
+function renderStats(){
+  const d=statsData(), pct=d.total?Math.round(100*d.mastered/d.total):0;
+  $("#sMastered").textContent=d.mastered;
+  $("#sAcc").textContent=d.acc+"%";
+  $("#sSeen").textContent=d.seen;
+  $("#sPct").textContent=pct+"%";
+  const C=2*Math.PI*52, ring=$("#sRing");
+  if(ring){ ring.style.strokeDasharray=C; ring.style.strokeDashoffset=C*(1-pct/100); ring.style.stroke=pct>=100?"var(--ok)":"var(--acc)"; }
+  const labels=["bugün","yarın","+2","+3","+4","+5","+6"], max=Math.max(1,...d.week);
+  $("#sWeek").innerHTML=d.week.map((n,i)=>`<div class="fcol ${i===0?'today':''}">
+      <div class="fcnt">${n||""}</div>
+      <div class="fbar"><i style="height:${Math.round(n/max*100)}%"></i></div>
+      <div class="fday">${labels[i]}</div>
+    </div>`).join("");
+  const futureWeek=d.week.slice(1).reduce((a,b)=>a+b,0);
+  $("#sWeekNote").textContent=d.overdue
+    ? `${d.overdue} kart bugün tekrar bekliyor · önümüzdeki 6 gün ${futureWeek} kart`
+    : `Bugün tekrar yok · önümüzdeki 6 gün ${futureWeek} kart`;
+  $("#sTopics").innerHTML=TOPICS.map(tp=>{
+    const s=topicStats(tp), full=s.mastered===s.total;
+    return `<button class="topic ${full?'done':''}" onclick="openTopic('${tp.id}')">
+      <span class="lvl">${tp.lvl}</span>
+      <span class="mid"><b>${esc(tp.title)}</b><span class="bar"><i style="width:${s.pct}%"></i></span><span class="mnote">${s.mastered}/${s.total} kalıcı</span></span>
+      <span class="pct">${full?"✓":s.pct+"%"}</span>
+      <span class="chev">›</span></button>`;
   }).join("");
 }
 
@@ -656,7 +756,7 @@ function retrySession(){
 }
 function syncStreakPills(){
   const s=effStreak();
-  ["#learnStreak","#dStreak","#fStreak"].forEach(sel=>{ const el=$(sel); if(el) el.textContent="🔥 "+s; });
+  ["#learnStreak","#dStreak","#fStreak","#sStreak"].forEach(sel=>{ const el=$(sel); if(el) el.textContent="🔥 "+s; });
 }
 
 /* ============ boot ============ */

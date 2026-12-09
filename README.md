@@ -27,6 +27,8 @@ Canlı hedef: statik (GitHub Pages / herhangi bir static host).
     yeni kartları verir (interleaving).
   - Her konuda **ustalık %**'si ve `x/y kalıcı` sayacı; üstte `N/90 kalıcı`.
   - Doğru cevap bir kartı kalıcı yaptığında anlık `🪨 kalıcı` ve bitişte takvim özeti.
+- **İlerleme ekranı:** kalıcılık halkası (N/90), doğruluk %, toplam cevap, **önümüzdeki 7 gün
+  tekrar takvimi** (bar grafik) ve konu bazında kalıcılık.
 - Cevap karşılaştırma toleranslı: büyük/küçük harf, noktalama, kısaltmalar (didn't = did not),
   opsiyonel **"that"** yok sayılır.
 - Offline (service worker) · PWA · Türkçe arayüz.
