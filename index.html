@@ -291,6 +291,7 @@ body{
       <button class="mbtn" data-mode="listen" onclick="setMode('listen')">🎧 Dinleme</button>
       <button class="mbtn" data-mode="produce" onclick="setMode('produce')">🔁 Üretim</button>
     </div>
+    <button class="btn ghost" style="margin:0 0 18px" onclick="startExam(15)">🎯 Seviye testi · 15 karışık soru</button>
     <div class="sect-lbl"><span>Programlar</span><span id="topicCount"></span></div>
     <input id="topicSearch" class="field searchfield" placeholder="Konu ara… (ör. reported, passive, modals)" oninput="filterTopics(this.value)" autocomplete="off">
     <div id="topicList"></div>
@@ -414,11 +415,16 @@ body{
         <button class="btn sm" onclick="document.getElementById('importFile').click()">Yedek yükle</button>
         <button class="btn sm danger" onclick="resetData()">Sıfırla</button>
         <button class="btn sm" onclick="openIntro()">Nasıl çalışır?</button>
+        <button class="btn sm" id="installBtn" style="display:none" onclick="installApp()">📲 Yükle</button>
       </div>
       <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importData(this)">
       <div class="fnote" id="dataNote"></div>
     </div>
-    <button class="btn primary" style="margin-top:14px" onclick="go('home');startDaily()">Günün tekrarını yap</button>
+    <div class="row" style="margin-top:14px">
+      <button class="btn ghost" onclick="startExam(10)">🎯 Test · 10</button>
+      <button class="btn ghost" onclick="startExam(25)">🎯 Test · 25</button>
+    </div>
+    <button class="btn primary" style="margin-top:10px" onclick="go('home');startDaily()">Günün tekrarını yap</button>
   </section>
 </div>
 
@@ -626,6 +632,7 @@ function renderStats(){
   const bs=$("#sBadges");
   if(bs) bs.innerHTML=BADGES.map(b=>{ let on=false; try{on=!!b.f();}catch(e){} return `<div class="badge ${on?'on':'lock'}"><span class="be">${b.emo}</span><span class="bt">${b.t}</span></div>`; }).join("");
   fillVoices();
+  const ib=$("#installBtn"); if(ib) ib.style.display=deferredPrompt?"inline-block":"none";
   const lc=leeches(), lcCard=$("#leechCard");
   if(lcCard){ lcCard.style.display=lc.length?"block":"none"; const ln=$("#leechNote"); if(ln&&lc.length) ln.textContent=lc.length+" kart sürekli zorluyor (düşük kutu, sık yanlış)."; }
 }
@@ -734,6 +741,15 @@ function startDaily(){
   if(!list.length) list=shuffle(allItems()).slice(0,12);
   openSession({mode:"daily",title:"Bugünün antrenmanı",list});
 }
+function examLevel(pct){ return pct>=88?"C1":pct>=72?"B2":pct>=56?"B1":pct>=40?"A2":"A1"; }
+function startExam(n){
+  const pool=shuffle(allItems().slice());
+  const list=pool.slice(0,Math.min(n,pool.length));
+  if(!list.length) return;
+  openSession({mode:"exam",title:"Seviye testi · "+list.length+" soru",list});
+}
+function installApp(){ if(!deferredPrompt) return; try{ deferredPrompt.prompt(); deferredPrompt.userChoice.finally(()=>{ deferredPrompt=null; }); }catch(e){} }
+let deferredPrompt=null;
 function openSession(opt){
   SESS={mode:opt.mode,topicId:opt.topicId||null,title:opt.title,list:opt.list,i:0,correct:0,rows:[],newlyMastered:0,scheduled:0};
   go("drill");
@@ -876,12 +892,14 @@ function drillAction(){
   if(d.kind==="build"){
     document.querySelectorAll("#slots .tok").forEach(b=>b.disabled=true);
   }
-  const {card,prevBox}=schedule(item, ok);
+  const isExam=SESS.mode==="exam";
+  let card={box:0}, prevBox=0, becameMaster=false;
+  if(!isExam){ const sc=schedule(item, ok); card=sc.card; prevBox=sc.prevBox; if(ok) SESS.scheduled++; becameMaster=(ok && card.box>=MASTER_BOX && prevBox<MASTER_BOX); }
   if(ok){
-    SESS.correct++; SESS.scheduled++;
+    SESS.correct++;
     const pr=praise();
     fb.className="fb ok";
-    if(card.box>=MASTER_BOX && prevBox<MASTER_BOX){ SESS.newlyMastered++; fb.innerHTML='✓ '+esc(pr)+' <span style="color:var(--acc)">🪨 kalıcı</span>'; }
+    if(becameMaster){ SESS.newlyMastered++; fb.innerHTML='✓ '+esc(pr)+' <span style="color:var(--acc)">🪨 kalıcı</span>'; }
     else fb.textContent="✓ "+pr;
   } else {
     const why=d.why||ruleBrief(item.topic);
@@ -927,11 +945,20 @@ function finishSession(){
   $("#fXp").textContent="+"+gain+" XP";
   const fm=$("#fMeta");
   if(fm){
-    const bits=[];
-    if(SESS.newlyMastered) bits.push(`<div class="mfrock">🪨 ${SESS.newlyMastered} kart kalıcı hâle geldi</div>`);
-    if(SESS.scheduled) bits.push(`<div>📅 ${SESS.scheduled} kart takvime atandı</div>`);
-    if(!bits.length) bits.push(`<div>İlk cevaplar bugün — tekrar yarın başlar</div>`);
-    fm.innerHTML=bits.join("");
+    if(SESS.mode==="exam"){
+      const lv=examLevel(pct), lvmap={};
+      SESS.rows.forEach(r=>{ const L=(r.item&&r.item.topic&&r.item.topic.lvl)||"?"; lvmap[L]=lvmap[L]||{c:0,t:0}; lvmap[L].t++; if(r.ok) lvmap[L].c++; });
+      const order=["A1","A2","B1","B2","C1"].filter(L=>lvmap[L]);
+      fm.innerHTML=`<div class="mfrock">🎯 Tahmini seviye: ${lv}</div>`
+        +`<div>${order.map(L=>`${L}: ${lvmap[L].c}/${lvmap[L].t}`).join(" · ")}</div>`
+        +`<div style="opacity:.7">bilgilendirici tahmin — resmî değil</div>`;
+    } else {
+      const bits=[];
+      if(SESS.newlyMastered) bits.push(`<div class="mfrock">🪨 ${SESS.newlyMastered} kart kalıcı hâle geldi</div>`);
+      if(SESS.scheduled) bits.push(`<div>📅 ${SESS.scheduled} kart takvime atandı</div>`);
+      if(!bits.length) bits.push(`<div>İlk cevaplar bugün — tekrar yarın başlar</div>`);
+      fm.innerHTML=bits.join("");
+    }
   }
   const wrongRows=SESS.rows.filter(r=>!r.ok);
   $("#fWeak").innerHTML=wrongRows.length
@@ -989,6 +1016,7 @@ function showUpdateBar(){
 }
 swRegister();
 if(window.speechSynthesis){ try{ window.speechSynthesis.onvoiceschanged=()=>{ if($("#stats") && $("#stats").classList.contains("on")) fillVoices(); }; }catch(e){} }
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); deferredPrompt=e; if($("#stats")&&$("#stats").classList.contains("on")) renderStats(); });
 </script>
 </body>
 </html>

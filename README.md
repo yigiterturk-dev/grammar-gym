@@ -16,6 +16,8 @@ Canlı hedef: statik (GitHub Pages / herhangi bir static host).
   - **Temel→ileri omurga:** present/past tenses · present perfect · past perfect · future forms · quantifiers · comparatives · modals · subject–verb agreement · questions · connectors · used to · participles · pronouns · present perfect continuous · future continuous/perfect · mixed conditionals & wish · prepositions of time/place · adverbs & word order · so/such/too/enough
 - Her konuda: **kural** + **coach notu** + **şak şak örnekler** (from → to + dönüşüm notu) + drill seti.
 - 4 drill tipi: **type** (serbest yazım), **choice** (seçenek), **build** (kelime diz), **fix** (hata düzeltme).
+- **Sınav modu** — 10/25 karışık soru; SRS'i etkilemez, sonunda **tahmini seviye (A1–C1)** + seviye bazlı skor.
+- **PWA** — mobilde "Ana ekrana ekle / Yükle" ile uygulama gibi.
 - **3 çalışma modu** (ev ekranında seçilir, kalıcı):
   - **Yazılı** — normal, İngilizce kaynak görünür.
   - **Dinleme** — üretim drill'lerinde (reported sözü + build cümleleri) metin gizlenir, cümle
