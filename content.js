@@ -395,3 +395,79 @@ window.GRAMMAR = {
   window.GRAMMAR.topics.forEach(t=>{ const arr=EXTRA[t.id]; if(arr) arr.forEach(d=>t.drills.push(d)); });
   window.GRAMMAR.extraCount=Object.values(EXTRA).reduce((a,x)=>a+x.length,0);
 })();
+
+/* ---- yeni konular: phrasal verbs · prepositions · passive reporting ---- */
+(function(){
+  const T=window.GRAMMAR.topics;
+  T.push(
+  {
+    id:"phrasal", lvl:"B2", title:"Phrasal Verbs", titleEn:"Phrasal verbs",
+    goal:"Fiil+edat kalıplarını ve ayrılabilir/ayrılamaz farkını oturt.",
+    coach:"Zamir gelince ayrılır: turn it off. 'turn off it' yanlış. Kalıbı bütün ezberle.",
+    rule:"Phrasal verb = fiil + edat/zarf; anlam çoğu zaman fiilden bağımsızdır. Ayrılabilir (separable) olanlar nesneyle bölünebilir: turn the TV off = turn off the TV. Ama ZAMİR gelince mutlaka ayrılır: turn it off (turn off it ✗). Ayrılamazlar (look after, put up with) nesneyle bölünmez.",
+    examples:[
+      { from:"turn off the TV", to:"turn the TV off", note:"separable" },
+      { from:"turn off it ✗", to:"turn it off ✓", note:"zamir → ayrılır" },
+      { from:"look ___ my sister", to:"after", note:"look after = bakmak" },
+      { from:"look ___ the case", to:"into", note:"look into = araştırmak" },
+      { from:"put ___ ___ the noise", to:"up with", note:"put up with = katlanmak" },
+      { from:"come ___ ___ an idea", to:"up with", note:"come up with = (fikir) bulmak" }
+    ],
+    drills:[
+      { kind:"type", q:"Zamirle: \u201cTurn off the TV.\u201d (TV = it)", a:"turn it off", hint:"zamir fiil ile edat arasına girer" },
+      { kind:"choice", q:"Look ___ your little brother. (bakmak)", choices:["after","for","into"], correct:0, hint:"look after = bakmak" },
+      { kind:"choice", q:"The police will look ___ the case. (araştırmak)", choices:["after","into","up"], correct:1, hint:"look into = araştırmak" },
+      { kind:"type", q:"He ___ smoking last year. (give up)", a:"gave up", hint:"give up = bırakmak" },
+      { kind:"choice", q:"I can't ___ this noise any longer. (katlanmak)", choices:["put up with","put with up","put after"], correct:0, hint:"put up with = katlanmak" },
+      { kind:"choice", q:"We have ___ out of petrol. (tükendik)", choices:["run","ran","running"], correct:0, hint:"have + run out of" },
+      { kind:"build", q:"She came up with a great idea.", a:"she came up with a great idea", hint:"come up with = (fikir) bulmak" },
+      { kind:"choice", q:"It's cold \u2014 ___ your coat. (giymek)", choices:["put on","put off","put up"], correct:0, hint:"put on = giymek" }
+    ]
+  },
+  {
+    id:"prepositions", lvl:"B2", title:"Dependent Prepositions", titleEn:"Prepositions",
+    goal:"Sıfat/fiillerin sabit edatlarını ezberle.",
+    coach:"interested IN · good AT · afraid OF · depend ON · listen TO · arrive AT/IN · married TO. Mantık yok, kalıp var.",
+    rule:"Bazı sıfat ve fiiller sabit bir edatla gelir: interested IN, good AT, afraid OF, depend ON, listen TO, married TO, proud OF, worried ABOUT. Yer edatları: arrive AT (nokta: the airport, the station) ama arrive IN (şehir/ülke: London, Turkey).",
+    examples:[
+      { from:"interested ___", to:"in", note:"interested in" },
+      { from:"good ___ (bir işte)", to:"at", note:"good at" },
+      { from:"afraid ___", to:"of", note:"afraid of" },
+      { from:"depend ___", to:"on", note:"depend on" },
+      { from:"arrive ___ the airport", to:"at", note:"nokta → at" },
+      { from:"arrive ___ London", to:"in", note:"şehir → in" }
+    ],
+    drills:[
+      { kind:"choice", q:"I'm interested ___ art.", choices:["on","in","at"], correct:1, hint:"interested in" },
+      { kind:"choice", q:"She's very good ___ maths.", choices:["in","at","on"], correct:1, hint:"good at" },
+      { kind:"choice", q:"He's afraid ___ spiders.", choices:["from","of","about"], correct:1, hint:"afraid of" },
+      { kind:"choice", q:"It depends ___ the weather.", choices:["of","in","on"], correct:2, hint:"depend on" },
+      { kind:"choice", q:"Listen ___ me carefully.", choices:["at","to","for"], correct:1, hint:"listen to" },
+      { kind:"choice", q:"We arrived ___ the airport at six.", choices:["in","at","to"], correct:1, hint:"nokta → arrive at" },
+      { kind:"choice", q:"They arrived ___ London yesterday.", choices:["at","in","to"], correct:1, hint:"şehir → arrive in" },
+      { kind:"choice", q:"She's married ___ a doctor.", choices:["with","to","of"], correct:1, hint:"married to" }
+    ]
+  },
+  {
+    id:"passive-report", lvl:"C1", title:"Passive Reporting · It is said that…", titleEn:"Passive reporting",
+    goal:"Duyum/dedikoduyu 'It is said that…' veya 'He is said to…' ile aktar.",
+    coach:"People say → It is said that… / He is said to… Zaman 'to' ile taşınır: is said to be / is said to have + V3.",
+    rule:"Duyum/görüş aktarımı: 'People say that he is rich.' → 'It is said that he is rich.' veya 'He is said to be rich.' Geçmiş için 'to have + V3': 'She is believed to have left.' Fiil: say/believe/think/consider/report.",
+    examples:[
+      { from:"People say he is rich.", to:"It is said that he is rich. / He is said to be rich.", note:"is said to be" },
+      { from:"People believe she left.", to:"She is believed to have left.", note:"to have + V3" },
+      { from:"They think he stole it.", to:"He is thought to have stolen it.", note:"is thought to have + V3" },
+      { from:"People say the building is old.", to:"The building is said to be old.", note:"is said to be" }
+    ],
+    drills:[
+      { kind:"choice", q:"People say he is rich. \u2192 It ___ that he is rich.", choices:["says","is said","said"], correct:1, hint:"It is said that…" },
+      { kind:"choice", q:"People believe she left. \u2192 She is believed ___ left.", choices:["to have","have","to"], correct:0, hint:"is believed to have + V3" },
+      { kind:"choice", q:"They think he stole the money. \u2192 He is thought ___ the money.", choices:["to steal","to have stolen","stealing"], correct:1, hint:"is thought to have + V3" },
+      { kind:"choice", q:"People say the building is old. \u2192 The building ___ old.", choices:["is said be","is said to be","says to be"], correct:1, hint:"is said to be" },
+      { kind:"choice", q:"People say he won the race. \u2192 He ___ to have won the race.", choices:["says","is said","said"], correct:1, hint:"He is said to have + V3" },
+      { kind:"choice", q:"People think she is working. \u2192 She is thought ___ working.", choices:["to","be","to be"], correct:2, hint:"is thought to be + -ing" }
+    ]
+  }
+  );
+  window.GRAMMAR.newTopics=3;
+})();

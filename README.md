@@ -8,10 +8,11 @@ Canlı hedef: statik (GitHub Pages / herhangi bir static host).
 
 ## Ne var
 
-- **11 konu**, 98 drill:
+- **14 konu**, 120 drill:
   - Reported Speech · İfadeler (B1) · Sorular (B1) · Emir & Rica (B2)
   - Passive Voice (B2) · Conditionals & Wish (B2) · Modals of Deduction (C1) · Relative Clauses (B2)
   - Articles · a/an/the (B2) · Gerund vs Infinitive (B2) · Causative · have/get done (B2) · Inversion & Emphasis (C1)
+  - Phrasal Verbs (B2) · Dependent Prepositions (B2) · Passive Reporting · It is said that… (C1)
 - Her konuda: **kural** + **coach notu** + **şak şak örnekler** (from → to + dönüşüm notu) + drill seti.
 - 3 drill tipi: **type** (serbest yazım), **choice** (seçenek), **build** (kelime diz).
 - **3 çalışma modu** (ev ekranında seçilir, kalıcı):
@@ -28,9 +29,11 @@ Canlı hedef: statik (GitHub Pages / herhangi bir static host).
     yeni kartları verir (interleaving).
   - Her konuda **ustalık %**'si ve `x/y kalıcı` sayacı; üstte `N/90 kalıcı`.
   - Doğru cevap bir kartı kalıcı yaptığında anlık `🪨 kalıcı` ve bitişte takvim özeti.
-- **İlerleme ekranı:** kalıcılık halkası (N/98), doğruluk %, toplam cevap, **önümüzdeki 7 gün
+- **İlerleme ekranı:** kalıcılık halkası (N/120), doğruluk %, toplam cevap, **önümüzdeki 7 gün
   tekrar takvimi** (bar grafik) ve konu bazında kalıcılık.
 - **Haftalık hedef** — son 7 günün eğitim günleri, `X/5 gün` çubuğu (ev + ilerleme ekranı).
+- **Veri** — ilerlemeyi JSON olarak yedekle/geri yükle, sıfırla (cihaz değişse de SRS takvimi yaşar).
+- **Yanlışta kural hatırlatması** — doğru cevabın yanında ilgili gramer kuralı gösterilir.
 - Cevap karşılaştırma toleranslı: büyük/küçük harf, noktalama, kısaltmalar (didn't = did not),
   opsiyonel **"that"** yok sayılır.
 - Offline (service worker) · PWA · Türkçe arayüz.

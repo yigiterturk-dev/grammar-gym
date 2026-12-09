@@ -7,6 +7,10 @@
 <meta name="theme-color" content="#0c0d10">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grammar Gym">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
 :root{
   --bg:#0c0d10; --panel:#15171d; --panel2:#1b1e26; --line:#282c36;
@@ -163,6 +167,7 @@ body{
 .fb{font-size:14px; font-weight:600; margin-bottom:10px; min-height:20px}
 .fb.ok{color:var(--ok)} .fb.no{color:var(--no)}
 .fb .correct{color:var(--acc)}
+.rulehint{margin-top:7px; font-size:12.5px; color:var(--dim); line-height:1.4; padding-left:10px; border-left:2px solid var(--line)}
 
 /* ---- finish ---- */
 .result{text-align:center; padding:26px 0 10px}
@@ -214,6 +219,12 @@ body{
 .fcnt{font-family:var(--mono); font-size:11px; color:var(--dim); font-weight:600}
 .fnote{font-family:var(--mono); font-size:11.5px; color:var(--dim); margin-top:8px}
 #sTopics .topic{margin-bottom:7px}
+.datarow{display:flex; gap:8px; flex-wrap:wrap; margin-top:4px}
+.btn.danger{color:#ffb4b4; border-color:#5a2a2a; background:transparent}
+.upd{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(16px + env(safe-area-inset-bottom)); z-index:50;
+  display:flex; align-items:center; gap:12px; background:#20232b; border:1px solid var(--line); color:var(--ink);
+  padding:11px 14px; border-radius:12px; font-size:13.5px; box-shadow:0 12px 30px -12px #000}
+.upd button{background:var(--acc); color:var(--acc-ink); border:none; border-radius:9px; padding:7px 12px; font-weight:700; font-family:var(--sans); cursor:pointer}
 
 /* ---- haftalık hedef ---- */
 .weekgoal{margin:0 0 16px}
@@ -348,6 +359,16 @@ body{
     </div>
     <div class="sect-lbl"><span>Konu bazında kalıcılık</span><span id="sHint">3. kutu = kalıcı</span></div>
     <div id="sTopics"></div>
+    <div class="card" style="margin-top:16px">
+      <div class="k">Veri</div>
+      <div class="datarow">
+        <button class="btn sm" onclick="exportData()">Yedeği indir</button>
+        <button class="btn sm" onclick="document.getElementById('importFile').click()">Yedek yükle</button>
+        <button class="btn sm danger" onclick="resetData()">Sıfırla</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importData(this)">
+      <div class="fnote" id="dataNote"></div>
+    </div>
     <button class="btn primary" style="margin-top:14px" onclick="go('home');startDaily()">Günün tekrarını yap</button>
   </section>
 </div>
@@ -533,6 +554,34 @@ function renderStats(){
   }).join("");
 }
 
+/* ---- veri: yedekle / geri yükle / sıfırla ---- */
+function note(msg){ const el=$("#dataNote"); if(el) el.textContent=msg; }
+function exportData(){
+  try{
+    const blob=new Blob([JSON.stringify({app:"grammar-gym",version:1,exported:new Date().toISOString(),state:ST},null,2)],{type:"application/json"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="grammar-gym-yedek-"+today()+".json";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    note("Yedek indirildi.");
+  }catch(e){ note("Yedek alınamadı."); }
+}
+function importData(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const j=JSON.parse(rd.result); const st=(j&&j.state)||j;
+      if(!st||typeof st!=="object"||!st.topics||typeof st.topics!=="object") throw new Error("bad");
+      ST=st; if(!Array.isArray(ST.days)) ST.days=[]; save(); renderHome(); renderStats(); note("Yedek yüklendi ✓");
+    }catch(e){ note("Geçersiz yedek dosyası."); }
+  };
+  rd.readAsText(f); input.value="";
+}
+function resetData(){
+  if(!confirm("Tüm ilerleme (kalıcılık, takvim, XP) silinsin mi? Geri alınamaz.")) return;
+  try{ localStorage.removeItem(LSKEY); }catch(e){}
+  ST={xp:0,streak:0,lastDay:"",dailyDone:"",mode:MODE(),days:[],topics:{}}; save(); renderHome(); renderStats(); note("Sıfırlandı.");
+}
+
 /* ============ LEARN ============ */
 let CUR_TOPIC=null;
 function openTopic(id){
@@ -657,12 +706,27 @@ function listenText(d){
   s=s.replace(/_{2,}/g," ").replace(/\(.*?\)/g," ").replace(/\u2014/g," ").trim();
   return s || (d.q.split("→")[0]||d.a).trim();
 }
+function pickVoice(){
+  try{
+    const vs=window.speechSynthesis.getVoices()||[];
+    const pref=["Google US English","Microsoft Aria","Microsoft Jenny","Samantha","Karen","Daniel","Google UK English Female"];
+    for(const name of pref){ const v=vs.find(x=>x.name&&x.name.includes(name)); if(v) return v; }
+    return vs.find(x=>/^en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang))||null;
+  }catch(e){ return null; }
+}
 function sayItem(){
   const it=SESS&&SESS.list[SESS.i]; if(!it||!("speechSynthesis" in window)) return;
-  try{ window.speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(listenText(it.drill)); u.lang="en-US"; u.rate=.9; window.speechSynthesis.speak(u); }catch(e){}
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(listenText(it.drill));
+    u.lang="en-US"; u.rate=.92;
+    const v=pickVoice(); if(v) u.voice=v;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
 }
 function revealQ(){ const el=$("#qText"); if(el) el.style.display="block"; }
 function qfmt(q){ return esc(q).replace(/\u201c([^\u201d]*)\u201d/g,'<span class="quote">\u201c$1\u201d</span>'); }
+function ruleBrief(t){ const r=(t&&t.rule)||""; const s=r.split(". ")[0]; return s.length>150?s.slice(0,148)+"…":s; }
 function showHint(){ const item=SESS&&SESS.list[SESS.i]; const el=$("#hint"); if(el&&item&&item.drill.hint) el.textContent="↳ "+item.drill.hint; }
 function choose(i){
   if(ANS) return;
@@ -718,13 +782,17 @@ function drillAction(){
     if(card.box>=MASTER_BOX && prevBox<MASTER_BOX){ SESS.newlyMastered++; fb.innerHTML='✓ '+esc(pr)+' <span style="color:var(--acc)">🪨 kalıcı</span>'; }
     else fb.textContent="✓ "+pr;
   } else {
-    fb.className="fb no"; fb.innerHTML='✗ Doğrusu: <span class="correct">'+esc(d.a)+'</span>'
-      +(d.hint?`<div style="color:var(--dim);font-family:var(--mono);font-size:12px;font-weight:400;margin-top:5px">${esc(d.hint)}</div>`:"");
+    const why=d.why||ruleBrief(item.topic);
+    const ctext=correctText(d);
+    fb.className="fb no"; fb.innerHTML='✗ Doğrusu: <span class="correct">'+esc(ctext)+'</span>'
+      +(d.hint?`<div style="color:var(--dim);font-family:var(--mono);font-size:12px;font-weight:400;margin-top:5px">${esc(d.hint)}</div>`:"")
+      +(why?`<div class="rulehint">Kural: ${esc(why)}</div>`:"");
   }
-  SESS.rows.push({item,ok,given,answer:d.a,q:d.q});
+  SESS.rows.push({item,ok,given,answer:correctText(d),q:d.q});
   btn.textContent="Devam"; btn.disabled=false;
   $("#dBar").style.width=((SESS.i+1)/SESS.list.length*100)+"%";
 }
+function correctText(d){ if(!d) return ""; if(d.kind==="choice") return (d.choices&&d.choices[d.correct])||""; return d.a||""; }
 function praise(){ const a=["Temiz.","Form iyi.","Şak şak.","Oldu.","Aynen.","Doğru."]; return a[(Math.random()*a.length)|0]; }
 function nextDrill(){ if(!SESS) return; SESS.i++; renderDrill(); }
 function quitDrill(){
@@ -788,9 +856,25 @@ function syncStreakPills(){
 /* ============ boot ============ */
 renderHome();
 window.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if($("#drill").classList.contains("on")) quitDrill(); } });
-if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+function swRegister(){
+  if(!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) return;
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").then(reg=>{
+      if(reg.waiting) showUpdateBar();
+      reg.addEventListener("updatefound",()=>{
+        const nw=reg.installing; if(!nw) return;
+        nw.addEventListener("statechange",()=>{ if(nw.state==="installed" && navigator.serviceWorker.controller) showUpdateBar(); });
+      });
+    }).catch(()=>{});
+  });
 }
+function showUpdateBar(){
+  if(document.getElementById("updBar")) return;
+  const d=document.createElement("div"); d.id="updBar"; d.className="upd";
+  d.innerHTML='<span>Yeni sürüm hazır</span><button onclick="location.reload()">Yenile</button>';
+  document.body.appendChild(d);
+}
+swRegister();
 </script>
 </body>
 </html>
