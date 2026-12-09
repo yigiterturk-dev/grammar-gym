@@ -132,6 +132,8 @@ body{
 .drill-top .cnt{font-family:var(--mono); font-size:12px; color:var(--dim); font-weight:600}
 .q{font-size:20px; font-weight:600; line-height:1.4; margin:6px 0 20px; letter-spacing:-.2px}
 .q .quote{color:var(--acc)}
+.fixq{background:#201214; border:1px solid #5a2a2a; border-radius:12px; padding:13px 15px; color:#ffc9c9; font-weight:600}
+.fixx{color:var(--no); font-weight:800; margin-right:6px}
 .hintline{font-family:var(--mono); font-size:12px; color:var(--acc); min-height:0; margin:-8px 0 16px}
 .lbl-tiny{font-family:var(--mono); font-size:10px; letter-spacing:2px; color:var(--faint); text-transform:uppercase; margin-bottom:8px}
 
@@ -719,6 +721,8 @@ function renderDrill(){
       <div class="listentip">Dinle ve ${d.kind==="build"?"cümleyi kur":"yaz"}</div>
       <button class="revealbtn" onclick="revealQ()">metni göster</button></div>
       <div class="q" id="qText" style="display:none">${qfmt(d.q)}</div>`;
+  } else if(d.kind==="fix"){
+    qBlock=`<div class="q fixq"><span class="fixx">✗</span> ${qfmt(d.q)}</div>`;
   } else {
     qBlock=`<div class="q">${qfmt(d.q)}</div>`;
   }
@@ -737,7 +741,7 @@ function renderDrill(){
       <div class="hintline" id="hint"></div>`;
     renderBuild();
   } else { // type
-    body.innerHTML=eyebrow+qBlock+`<div class="lbl-tiny">${canProduce?"İngilizcesini yaz":"cevabı yaz"}</div>
+    body.innerHTML=eyebrow+qBlock+`<div class="lbl-tiny">${canProduce?"İngilizcesini yaz":(d.kind==="fix"?"Doğrusunu yaz":"cevabı yaz")}</div>
       <input class="field" id="dInp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="İngilizce yaz…" oninput="typeInput()" onkeydown="if(event.key==='Enter')drillAction()">
       ${d.hint?`<button class="typehint" onclick="showHint()">ipucu</button>`:""}
       <div class="hintline" id="hint"></div>`;

@@ -471,3 +471,330 @@ window.GRAMMAR = {
   );
   window.GRAMMAR.newTopics=3;
 })();
+
+/* ---- Hata düzeltme drill'leri (kind:"fix") — yanlış cümleyi doğru yaz ---- */
+(function(){
+  const FIX={
+    "rep-statements":[
+      { kind:"fix", q:"He said he is tired.", a:"he said he was tired", hint:"aktarımda is → was" },
+      { kind:"fix", q:"They said they will come.", a:"they said they would come", hint:"will → would" }
+    ],
+    "rep-questions":[
+      { kind:"fix", q:"She asked where did I live.", a:"she asked where i lived", hint:"düz cümle sırası, did düşer" },
+      { kind:"fix", q:"He asked if I was tired?", a:"he asked if i was tired", hint:"soru işareti kalkar" }
+    ],
+    "rep-commands":[
+      { kind:"fix", q:"He told me close the door.", a:"he told me to close the door", hint:"tell + kişi + to" },
+      { kind:"fix", q:"She asked me don't be late.", a:"she asked me not to be late", hint:"olumsuz → not to" }
+    ],
+    "passive":[
+      { kind:"fix", q:"The house built in 1990.", a:"the house was built in 1990", hint:"be + V3" },
+      { kind:"fix", q:"Cars are steal here.", a:"cars are stolen here", hint:"V3: stolen" }
+    ],
+    "conditionals":[
+      { kind:"fix", q:"If I will study, I will pass.", a:"if i study i will pass", hint:"if + present, will" },
+      { kind:"fix", q:"If I would have money, I would travel.", a:"if i had money i would travel", hint:"2. tip: if + past" }
+    ],
+    "articles":[
+      { kind:"fix", q:"She is a honest woman.", a:"she is an honest woman", hint:"sessiz h → an" },
+      { kind:"fix", q:"I love the music.", a:"i love music", hint:"genel → boş artikel" }
+    ],
+    "relative":[
+      { kind:"fix", q:"The man which called me was my uncle.", a:"the man who called me was my uncle", hint:"kişi → who" },
+      { kind:"fix", q:"This is the house who roof is red.", a:"this is the house whose roof is red", hint:"iyelik → whose" }
+    ],
+    "prepositions":[
+      { kind:"fix", q:"I'm interested on art.", a:"i'm interested in art", hint:"interested in" },
+      { kind:"fix", q:"It depends of the weather.", a:"it depends on the weather", hint:"depend on" }
+    ],
+    "inversion":[
+      { kind:"fix", q:"Never I have seen this.", a:"never have i seen this", hint:"devrik: have I" },
+      { kind:"fix", q:"Not only she sang, but she also danced.", a:"not only did she sing but she also danced", hint:"not only did she + fiil" }
+    ]
+  };
+  window.GRAMMAR.topics.forEach(t=>{ const arr=FIX[t.id]; if(arr) arr.forEach(d=>t.drills.push(d)); });
+  window.GRAMMAR.fixCount=Object.values(FIX).reduce((a,x)=>a+x.length,0);
+})();
+
+/* ================= GENİŞ MÜFREDAT: temel→ileri omurga (14 konu) ================= */
+(function(){
+  const T=window.GRAMMAR.topics;
+  T.push(
+  {
+    id:"present-tenses", lvl:"A2", title:"Present Simple vs Continuous", titleEn:"Present tenses",
+    goal:"Alışkanlık/simple ile 'şimdi'/continuous ayrımını oturt.",
+    coach:"Her gün/usually → simple. now/at the moment → continuous. Düşünme, işaret sözcüğüne bak.",
+    rule:"Present simple: alışkanlık, tekrar, genel gerçek (always, usually, every day). Present continuous: şu an olan, geçici durum, değişen şey (now, at the moment, this week).",
+    examples:[
+      { from:"She works in a bank.", to:"(alışkanlık)", note:"simple" },
+      { from:"She is working from home this week.", to:"(geçici)", note:"continuous" },
+      { from:"Water boils at 100°C.", to:"(genel gerçek)", note:"simple" }
+    ],
+    drills:[
+      { kind:"choice", q:"I ___ coffee every morning.", choices:["drink","am drinking","drinks"], correct:0, hint:"every morning → simple" },
+      { kind:"choice", q:"Be quiet — the baby ___ .", choices:["sleeps","is sleeping","sleep"], correct:1, hint:"şu an → continuous" },
+      { kind:"choice", q:"She usually ___ to work by bus.", choices:["goes","is going","go"], correct:0, hint:"usually → simple" },
+      { kind:"choice", q:"He ___ TV at the moment.", choices:["watches","is watching","watch"], correct:1, hint:"at the moment → continuous" },
+      { kind:"type", q:"Water ___ (boil) at 100°C.", a:"boils", hint:"genel gerçek → simple" },
+      { kind:"build", q:"I am meeting Tom tomorrow.", a:"i am meeting tom tomorrow", hint:"planlanmış → continuous" },
+      { kind:"choice", q:"They ___ football every Sunday.", choices:["play","are playing","plays"], correct:0, hint:"every Sunday → simple" }
+    ]
+  },
+  {
+    id:"past-tenses", lvl:"A2", title:"Past Simple vs Continuous", titleEn:"Past tenses",
+    goal:"Bitmiş eylem ile geçmişte süren eylemi ayır.",
+    coach:"when + kısa eylem → simple. while + süren arka plan → continuous.",
+    rule:"Past simple: bitmiş, sıralı eylemler (yesterday, last year). Past continuous: geçmişte bir an sürmekte olan arka plan; genelde while/when ile.",
+    examples:[
+      { from:"I was cooking when the phone rang.", to:"(arka plan + olay)", note:"continuous + simple" },
+      { from:"She went to Paris last year.", to:"(bitmiş)", note:"simple" },
+      { from:"While they were walking, it started to rain.", to:"(while)", note:"continuous" }
+    ],
+    drills:[
+      { kind:"choice", q:"I ___ dinner when the phone rang.", choices:["cooked","was cooking","cook"], correct:1, hint:"arka plan → continuous" },
+      { kind:"choice", q:"She ___ to Paris last year.", choices:["went","was going","goes"], correct:0, hint:"last year → simple" },
+      { kind:"choice", q:"While they ___ , it started to rain.", choices:["walked","were walking","walk"], correct:1, hint:"while → continuous" },
+      { kind:"choice", q:"He ___ his keys yesterday.", choices:["lost","was losing","loses"], correct:0, hint:"yesterday → simple" },
+      { kind:"type", q:"We ___ (watch) TV when the lights went out.", a:"were watching", hint:"arka plan → continuous" },
+      { kind:"choice", q:"It ___ heavily when we left.", choices:["rained","was raining","rains"], correct:1, hint:"when + arka plan" }
+    ]
+  },
+  {
+    id:"present-perfect", lvl:"B1", title:"Present Perfect vs Past Simple", titleEn:"Present perfect",
+    goal:"Şimdiyi etkileyen geçmiş ile zamanı belli geçmişi ayır.",
+    coach:"Zaman söylenmiyorsa (ever/just/yet/since/for) → have + V3. yesterday/ago/2019 → simple.",
+    rule:"Present perfect (have/has + V3): geçmişte olup şimdiyi etkileyen, zamanı belirtilmeyen. Past simple: bitmiş, zamanı belli (yesterday, in 2019, ago).",
+    examples:[
+      { from:"I have lost my keys.", to:"(şimdi açamıyorum)", note:"present perfect" },
+      { from:"She went to Italy in 2019.", to:"(zaman belli)", note:"past simple" },
+      { from:"We have lived here since 2010.", to:"(since)", note:"present perfect" }
+    ],
+    drills:[
+      { kind:"choice", q:"I ___ my keys. I can't open the door.", choices:["lost","have lost","lose"], correct:1, hint:"şimdiyi etkiliyor → perfect" },
+      { kind:"choice", q:"She ___ to Italy in 2019.", choices:["has gone","went","goes"], correct:1, hint:"2019 → simple" },
+      { kind:"choice", q:"Have you ever ___ sushi?", choices:["eat","ate","eaten"], correct:2, hint:"have + V3" },
+      { kind:"choice", q:"We ___ here since 2010.", choices:["live","have lived","lived"], correct:1, hint:"since → perfect" },
+      { kind:"type", q:"I ___ (finish) my homework already.", a:"have finished", hint:"already → perfect" },
+      { kind:"choice", q:"He ___ me yesterday.", choices:["has called","called","calls"], correct:1, hint:"yesterday → simple" },
+      { kind:"choice", q:"They ___ married for ten years.", choices:["are","have been","were"], correct:1, hint:"for + süre → perfect" }
+    ]
+  },
+  {
+    id:"past-perfect", lvl:"B1", title:"Past Perfect", titleEn:"Past perfect",
+    goal:"Geçmişte bir andan önce olan eylemi kur.",
+    coach:"İki geçmiş olaydan ÖNCE olan → had + V3. 'when / by the time' sıklıkla ipucu.",
+    rule:"Past perfect (had + V3): geçmişteki bir andan ÖNCE gerçekleşen eylem. by the time / when / before / after ile sıralama kurulur.",
+    examples:[
+      { from:"When I arrived, the film had started.", to:"(film önce başladı)", note:"had + V3" },
+      { from:"He realised he had lost his wallet.", to:"(kaybetme önce)", note:"had + V3" }
+    ],
+    drills:[
+      { kind:"choice", q:"When I arrived, the film ___ .", choices:["started","had started","starts"], correct:1, hint:"önce başlamış" },
+      { kind:"choice", q:"She ___ the email before the meeting began.", choices:["sent","had sent","sends"], correct:1, hint:"önce gönderdi" },
+      { kind:"choice", q:"He realised he ___ his wallet.", choices:["lost","had lost","loses"], correct:1, hint:"kaybetme önce" },
+      { kind:"type", q:"By the time we got there, they ___ (leave).", a:"had left", hint:"önce olan → had + V3" },
+      { kind:"choice", q:"By the time he called, I ___ .", choices:["left","had left","leave"], correct:1, hint:"had + V3" },
+      { kind:"build", q:"I had finished before he called.", a:"i had finished before he called", hint:"had + V3" }
+    ]
+  },
+  {
+    id:"future-forms", lvl:"B1", title:"Future Forms", titleEn:"Future forms",
+    goal:"will / going to / present continuous farkını ayır.",
+    coach:"Anlık karar-söz → will. Kanıt-plan → going to. Kesin randevu → present continuous. Tarife → simple.",
+    rule:"will: anlık karar, tahmin, söz. going to: önceden planlanmış ya da kanıt var. Present continuous: kesinleşmiş plan/randevu. Present simple: program/tarife.",
+    examples:[
+      { from:"Look at those clouds — it is going to rain.", to:"(kanıt)", note:"going to" },
+      { from:"I will help you, I promise.", to:"(söz)", note:"will" },
+      { from:"The train leaves at 7:00.", to:"(tarife)", note:"simple" }
+    ],
+    drills:[
+      { kind:"choice", q:"Look at those clouds — it ___ rain.", choices:["will","is going to","goes"], correct:1, hint:"kanıt → going to" },
+      { kind:"choice", q:"I ___ you tomorrow, I promise.", choices:["am going to help","will help","help"], correct:1, hint:"söz → will" },
+      { kind:"choice", q:"We ___ dinner with friends on Friday. (plan)", choices:["have","are having","will have"], correct:1, hint:"kesin plan → continuous" },
+      { kind:"choice", q:"The train ___ at 7:00. (tarife)", choices:["leaves","is leaving","will leave"], correct:0, hint:"tarife → simple" },
+      { kind:"type", q:"Wait — I ___ (get) the door.", a:"will get", hint:"anlık karar → will" },
+      { kind:"choice", q:"She ___ study medicine next year. (karar)", choices:["is going to","is","goes"], correct:0, hint:"karar/plan → going to" },
+      { kind:"build", q:"It is going to rain soon.", a:"it is going to rain soon", hint:"kanıt → going to" }
+    ]
+  },
+  {
+    id:"quantifiers", lvl:"A2", title:"Quantifiers · some/any/much/many", titleEn:"Quantifiers",
+    goal:"some/any ve much/many/a few/a little seçimini oturt.",
+    coach:"some olumlu, any olumsuz/soru. many sayılabilir, much sayılamaz. a few sayılabilir, a little sayılamaz.",
+    rule:"some: olumlu cümle; any: olumsuz ve soru. many + sayılabilir çoğul; much + sayılamaz. a few + sayılabilir; a little + sayılamaz.",
+    examples:[
+      { from:"There are some eggs.", to:"(olumlu)", note:"some" },
+      { from:"Do you have any money?", to:"(soru)", note:"any" },
+      { from:"There isn't much time.", to:"(sayılamaz)", note:"much" }
+    ],
+    drills:[
+      { kind:"choice", q:"There are ___ eggs in the fridge.", choices:["some","any","much"], correct:0, hint:"olumlu → some" },
+      { kind:"choice", q:"Do you have ___ money?", choices:["some","any","many"], correct:1, hint:"soru → any" },
+      { kind:"choice", q:"There isn't ___ time left.", choices:["many","much","a few"], correct:1, hint:"time sayılamaz → much" },
+      { kind:"choice", q:"How ___ people came?", choices:["much","many","a little"], correct:1, hint:"people sayılabilir → many" },
+      { kind:"choice", q:"I have ___ friends in London.", choices:["a little","a few","much"], correct:1, hint:"friends sayılabilir → a few" },
+      { kind:"choice", q:"There's only ___ milk left.", choices:["a few","a little","many"], correct:1, hint:"milk sayılamaz → a little" },
+      { kind:"choice", q:"We don't have ___ information.", choices:["many","much","a few"], correct:1, hint:"information sayılamaz → much" }
+    ]
+  },
+  {
+    id:"comparatives", lvl:"A2", title:"Comparatives & Superlatives", titleEn:"Comparatives",
+    goal:"-er/-est ve more/most kurallarını + düzensizleri oturt.",
+    coach:"Kısa sıfat: -er/-est. Uzun sıfat: more/most. good→better→best, bad→worse→worst.",
+    rule:"Kısa sıfatlar -er (bigger) ve -est (biggest) alır. Uzun sıfatlar more / most ile. Düzensizler: good→better→best, bad→worse→worst, far→further.",
+    examples:[
+      { from:"This book is cheaper than that one.", to:"(kısa sıfat)", note:"-er + than" },
+      { from:"She is the most intelligent student.", to:"(uzun sıfat)", note:"most" },
+      { from:"This is the worst film.", to:"(düzensiz)", note:"worst" }
+    ],
+    drills:[
+      { kind:"choice", q:"This book is ___ than that one.", choices:["cheaper","more cheap","cheapest"], correct:0, hint:"cheap → cheaper" },
+      { kind:"choice", q:"She is the ___ student in the class.", choices:["cleverer","most clever","cleverest"], correct:2, hint:"clever → cleverest" },
+      { kind:"choice", q:"Today is ___ than yesterday.", choices:["hotter","more hot","hottest"], correct:0, hint:"hot → hotter" },
+      { kind:"choice", q:"This is the ___ film I've ever seen.", choices:["worse","worst","more bad"], correct:1, hint:"bad → worst" },
+      { kind:"type", q:"My car is ___ (fast) than yours.", a:"faster", hint:"fast → faster" },
+      { kind:"choice", q:"This exercise is ___ than the last one.", choices:["more difficult","difficulter","most difficult"], correct:0, hint:"uzun sıfat → more" },
+      { kind:"build", q:"She is taller than her brother.", a:"she is taller than her brother", hint:"-er + than" }
+    ]
+  },
+  {
+    id:"modals-basic", lvl:"B1", title:"Modals · can/must/should", titleEn:"Modals",
+    goal:"Yetenek, izin, zorunluluk, tavsiye modallarını ayır.",
+    coach:"can yetenek/izin. must içsel zorunluluk. have to dış zorunluluk. should tavsiye. mustn't yasak, don't have to gerek yok.",
+    rule:"can: yetenek/izin; could: geçmiş yetenek/rica. must: güçlü içsel zorunluluk; have to: dış zorunluluk. should: tavsiye. mustn't: yasak; don't have to: gerek yok.",
+    examples:[
+      { from:"I could swim when I was five.", to:"(geçmiş yetenek)", note:"could" },
+      { from:"You mustn't smoke here.", to:"(yasak)", note:"mustn't" },
+      { from:"You don't have to come.", to:"(gerek yok)", note:"don't have to" }
+    ],
+    drills:[
+      { kind:"choice", q:"You ___ smoke here. It's forbidden.", choices:["mustn't","don't have to","shouldn't"], correct:0, hint:"yasak → mustn't" },
+      { kind:"choice", q:"I ___ swim when I was five.", choices:["can","could","must"], correct:1, hint:"geçmiş yetenek → could" },
+      { kind:"choice", q:"It's late — you ___ go to bed.", choices:["should","can","mustn't"], correct:0, hint:"tavsiye → should" },
+      { kind:"choice", q:"I ___ work on Sundays. (gerek yok)", choices:["mustn't","don't have to","shouldn't"], correct:1, hint:"gerek yok → don't have to" },
+      { kind:"choice", q:"You ___ wear a seatbelt. It's the law.", choices:["should","have to","can"], correct:1, hint:"dış zorunluluk → have to" },
+      { kind:"type", q:"You look tired. You ___ (should/must) rest.", a:"should", hint:"tavsiye → should" },
+      { kind:"build", q:"You must wear a helmet.", a:"you must wear a helmet", hint:"zorunluluk → must" }
+    ]
+  },
+  {
+    id:"agreement", lvl:"A2", title:"Subject–Verb Agreement", titleEn:"Subject-verb agreement",
+    goal:"Özne ile fiilin uyumunu oturt.",
+    coach:"Tekil → -s (he goes). çoğul/you/I → yalın. everyone/each → tekil. there is/are sonraki isme göre.",
+    rule:"Tekil özne tekil fiil alır (he goes). Çoğul özne, I ve you yalın fiil alır (they go). everyone/everybody/someone/each tekil sayılır. There is + tekil, there are + çoğul.",
+    examples:[
+      { from:"She goes to school.", to:"(tekil → -s)", note:"goes" },
+      { from:"The children are playing.", to:"(çoğul → are)", note:"are" },
+      { from:"Everybody is here.", to:"(everybody tekil)", note:"is" }
+    ],
+    drills:[
+      { kind:"choice", q:"She ___ to school every day.", choices:["go","goes","going"], correct:1, hint:"she → -s" },
+      { kind:"choice", q:"The children ___ playing outside.", choices:["is","are","am"], correct:1, hint:"children çoğul → are" },
+      { kind:"choice", q:"Everybody ___ here.", choices:["are","is","be"], correct:1, hint:"everybody tekil → is" },
+      { kind:"choice", q:"There ___ a book on the table.", choices:["are","is","have"], correct:1, hint:"a book tekil → is" },
+      { kind:"choice", q:"My friends ___ coming tonight.", choices:["is","are","was"], correct:1, hint:"friends çoğul → are" },
+      { kind:"type", q:"He ___ (like) pizza.", a:"likes", hint:"he → -s" },
+      { kind:"choice", q:"Each student ___ a book.", choices:["have","has","are"], correct:1, hint:"each → tekil has" }
+    ]
+  },
+  {
+    id:"questions", lvl:"A2", title:"Question Forms", titleEn:"Question forms",
+    goal:"Yardımcı fiille soru kurmayı oturt.",
+    coach:"Soru: yardımcı + özne + fiil. do/does/did gelince ana fiil yalın kalır. be fiili yer değiştirir.",
+    rule:"Soru: yardımcı fiil + özne + fiil. do/does/did yardımcılarından sonra ana fiil yalın hâldedir. Wh- soruları başa gelir. 'be' fiilinde özne ile yer değiştirir (Are you...?).",
+    examples:[
+      { from:"Do you like tea?", to:"(do + özne + fiil)", note:"present" },
+      { from:"Where does she live?", to:"(wh + does)", note:"wh-question" },
+      { from:"Are they coming?", to:"(be yer değiştirir)", note:"be" }
+    ],
+    drills:[
+      { kind:"choice", q:"___ you like tea?", choices:["Do","Are","Does"], correct:0, hint:"you → do" },
+      { kind:"choice", q:"Where ___ she live?", choices:["do","does","is"], correct:1, hint:"she → does" },
+      { kind:"choice", q:"___ he playing tennis?", choices:["Does","Is","Do"], correct:1, hint:"continuous → is" },
+      { kind:"choice", q:"What time ___ you get up?", choices:["do","does","are"], correct:0, hint:"you → do" },
+      { kind:"choice", q:"___ they go to the party yesterday?", choices:["Did","Do","Were"], correct:0, hint:"yesterday → did" },
+      { kind:"type", q:"___ (do) she speak French?", a:"does", hint:"she → does" },
+      { kind:"build", q:"Where are you going", a:"where are you going", hint:"wh + be + özne" }
+    ]
+  },
+  {
+    id:"connectors", lvl:"B1", title:"Connectors · Linking Words", titleEn:"Connectors",
+    goal:"Sebep, sonuç, zıtlık, amaç bağlaçlarını ayır.",
+    coach:"because sebeptir, so sonuç. although + cümle, despite + isim. Amaç: in order to / so as to.",
+    rule:"Sebep: because, since, as. Sonuç: so, therefore. Zıtlık: but; although/even though + cümle; however (noktalama); despite/in spite of + isim veya -ing. Amaç: to / in order to / so as to.",
+    examples:[
+      { from:"Although it was raining, we went out.", to:"(zıtlık + cümle)", note:"although" },
+      { from:"She was tired, so she went to bed.", to:"(sonuç)", note:"so" },
+      { from:"Despite the bad weather, we enjoyed it.", to:"(zıtlık + isim)", note:"despite" }
+    ],
+    drills:[
+      { kind:"choice", q:"___ it was raining, we went out.", choices:["Although","Because","So"], correct:0, hint:"zıtlık → although" },
+      { kind:"choice", q:"She was tired, ___ she went to bed.", choices:["so","because","although"], correct:0, hint:"sonuç → so" },
+      { kind:"choice", q:"I stayed home ___ I was ill.", choices:["so","because","although"], correct:1, hint:"sebep → because" },
+      { kind:"choice", q:"___ the bad weather, we enjoyed the trip.", choices:["Although","Despite","Because"], correct:1, hint:"+ isim → despite" },
+      { kind:"choice", q:"He studied hard; ___ , he passed.", choices:["because","therefore","although"], correct:1, hint:"sonuç → therefore" },
+      { kind:"choice", q:"We left early ___ miss the train.", choices:["in order not to","in order to","so to"], correct:0, hint:"amaç olumsuz → in order not to" },
+      { kind:"type", q:"___ (Because/Although) he was late, he missed the bus.", a:"because", hint:"sebep → because" }
+    ]
+  },
+  {
+    id:"used-to", lvl:"B1", title:"Used to · Past Habits", titleEn:"Used to",
+    goal:"used to / be used to farkını oturt.",
+    coach:"used to + fiil = geçmiş alışkanlık (artık değil). be used to + -ing = alışkın olmak.",
+    rule:"used to + fiil: geçmişteki alışkanlık/durum (artık yok). Olumsuz/soru: didn't use to / Did you use to? 'be used to + -ing' = alışkın olmak — karıştırma.",
+    examples:[
+      { from:"I used to play tennis.", to:"(artık oynamıyorum)", note:"used to + fiil" },
+      { from:"She didn't use to like coffee.", to:"(olumsuz)", note:"didn't use to" },
+      { from:"He is used to getting up early.", to:"(alışkın)", note:"be used to + -ing" }
+    ],
+    drills:[
+      { kind:"choice", q:"I ___ play tennis when I was young.", choices:["used to","use to","am used to"], correct:0, hint:"geçmiş alışkanlık → used to" },
+      { kind:"choice", q:"She didn't ___ like coffee.", choices:["used to","use to","used"], correct:1, hint:"didn't use to" },
+      { kind:"choice", q:"___ you use to live here?", choices:["Did","Do","Are"], correct:0, hint:"soru → Did ... use to" },
+      { kind:"choice", q:"He is used to ___ up early.", choices:["get","getting","get up"], correct:1, hint:"be used to + -ing" },
+      { kind:"build", q:"I used to have long hair.", a:"i used to have long hair", hint:"used to + fiil" },
+      { kind:"choice", q:"There ___ a cinema here, but it closed.", choices:["used to be","used be","is used to"], correct:0, hint:"used to be" }
+    ]
+  },
+  {
+    id:"participles", lvl:"B2", title:"Participles & -ed/-ing Adjectives", titleEn:"Participles",
+    goal:"-ing/-ed sıfat farkını ve participle clause'u oturt.",
+    coach:"-ing = sebep/etki (boring). -ed = his (bored). Cümle başında -ing = while.",
+    rule:"-ing sıfat bir etkiyi/sebebi anlatır (boring, interesting). -ed sıfat hissedilen durumu (bored, interested). Participle clause: 'Walking home, I saw...' = While I was walking.",
+    examples:[
+      { from:"The film was boring.", to:"(etki)", note:"-ing" },
+      { from:"I was bored.", to:"(his)", note:"-ed" },
+      { from:"Walking home, I met an old friend.", to:"(= while walking)", note:"participle clause" }
+    ],
+    drills:[
+      { kind:"choice", q:"The film was ___ . I fell asleep.", choices:["bored","boring","bore"], correct:1, hint:"etki → -ing" },
+      { kind:"choice", q:"I was ___ by the news.", choices:["shocking","shocked","shock"], correct:1, hint:"his → -ed" },
+      { kind:"choice", q:"It's a really ___ book.", choices:["interested","interesting","interest"], correct:1, hint:"etki → -ing" },
+      { kind:"choice", q:"___ home, I met an old friend.", choices:["Walk","Walking","Walked"], correct:1, hint:"participle clause → -ing" },
+      { kind:"choice", q:"She felt ___ after the long trip.", choices:["tiring","tired","tire"], correct:1, hint:"his → -ed" },
+      { kind:"type", q:"The lesson was ___ (confuse).", a:"confusing", hint:"etki → -ing" }
+    ]
+  },
+  {
+    id:"pronouns", lvl:"A2", title:"Pronouns & Reflexives", titleEn:"Pronouns",
+    goal:"Özne/nesne/iyelik/dönüşlü zamirleri oturt.",
+    coach:"Özne: I/he. Nesne: me/him. İyelik sıfatı: my/his. İyelik zamiri: mine/his. Dönüşlü: myself/himself.",
+    rule:"Özne: I, you, he, she, it, we, they. Nesne: me, you, him, her, it, us, them. İyelik sıfatı: my, your, his... İyelik zamiri: mine, yours, his... Dönüşlü: myself, yourself, himself, herself, itself, ourselves, themselves.",
+    examples:[
+      { from:"This is my book.", to:"(iyelik sıfatı)", note:"my" },
+      { from:"That bag is hers.", to:"(iyelik zamiri)", note:"hers" },
+      { from:"She hurt herself.", to:"(dönüşlü)", note:"herself" }
+    ],
+    drills:[
+      { kind:"choice", q:"This is ___ book. (benim)", choices:["me","my","mine"], correct:1, hint:"iyelik sıfatı → my" },
+      { kind:"choice", q:"Can you help ___ ? (bana)", choices:["I","me","my"], correct:1, hint:"nesne → me" },
+      { kind:"choice", q:"That bag is ___ . (onunki - iyelik zamiri)", choices:["her","hers","she"], correct:1, hint:"iyelik zamiri → hers" },
+      { kind:"choice", q:"She hurt ___ .", choices:["herself","hers","her"], correct:0, hint:"dönüşlü → herself" },
+      { kind:"choice", q:"We enjoyed ___ at the party.", choices:["ourself","ourselves","us"], correct:1, hint:"we → ourselves" },
+      { kind:"choice", q:"___ is my brother. (o, erkek, özne)", choices:["Him","He","His"], correct:1, hint:"özne → He" },
+      { kind:"build", q:"He gave me his phone.", a:"he gave me his phone", hint:"nesne: me" }
+    ]
+  }
+  );
+  window.GRAMMAR.expandedTopics=14;
+})();
