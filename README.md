@@ -52,6 +52,7 @@ Tarayıcı/OS TTS kullanılır; **ElevenLabs gerekmez.**
 - **macOS/iOS Enhanced & Premium sesler** — ücretsiz indirilir (Sistem Ayarları → Erişilebilirlik → Konuşulan İçerik).
 - API/harici: **Azure Neural TTS ücretsiz katmanı (0,5M karakter/ay)**, **OpenAI tts-1** (~$0.015/1k karakter), yerel **Piper** ($0, offline, önceden üret).
 - Otomatik seçim en iyi sesi (Natural/Online/Premium/Enhanced) tercih eder; hız ayarı da var.
+- **Önceden üretilmiş neural ses** — dinleme drill'lerinin MP3'leri `audio/` altında (edge-tts · en-US-AriaNeural), offline ve tarayıcı sesinden bağımsız; dosya varsa çalar, yoksa TTS'e düşer.
 
 ## Testler
 

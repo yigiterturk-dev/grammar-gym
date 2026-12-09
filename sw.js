@@ -1,8 +1,19 @@
-const CACHE = "grammar-gym-v13";
-const ASSETS = ["./", "./index.html", "./content.js", "./manifest.webmanifest", "./icon.svg"];
+const CACHE = "grammar-gym-v14";
+const ASSETS = ["./", "./index.html", "./content.js", "./manifest.webmanifest", "./icon.svg", "./audio/manifest.json"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await c.addAll(ASSETS);
+    try {
+      const res = await fetch("audio/manifest.json", { cache: "no-store" });
+      if (res.ok) {
+        const list = await res.json();
+        await c.addAll(list.map(h => "audio/" + h + ".mp3"));
+      }
+    } catch (err) {}
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener("activate", e => {
   e.waitUntil(
