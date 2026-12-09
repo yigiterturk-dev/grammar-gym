@@ -33,6 +33,8 @@ Canlı hedef: statik (GitHub Pages / herhangi bir static host).
   tekrar takvimi** (bar grafik) ve konu bazında kalıcılık.
 - **Haftalık hedef** — son 7 günün eğitim günleri, `X/5 gün` çubuğu (ev + ilerleme ekranı).
 - **Veri** — ilerlemeyi JSON olarak yedekle/geri yükle, sıfırla (cihaz değişse de SRS takvimi yaşar).
+- **İlk kullanım tanıtımı** (3 adım) ve **8 rozet** — ilerleme ekranında.
+- **Klavye/erişilebilirlik** — 1–4 ile seçim, Enter ile kontrol/devam, azaltılmış-hareket desteği.
 - **Yanlışta kural hatırlatması** — doğru cevabın yanında ilgili gramer kuralı gösterilir.
 - Cevap karşılaştırma toleranslı: büyük/küçük harf, noktalama, kısaltmalar (didn't = did not),
   opsiyonel **"that"** yok sayılır.
