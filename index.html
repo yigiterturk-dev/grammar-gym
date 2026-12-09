@@ -237,6 +237,7 @@ body{
 .wgd.on{background:var(--ok)}
 .srange{display:flex; align-items:center; gap:10px; margin-top:10px; font-family:var(--mono); font-size:12px; color:var(--dim)}
 .srange input[type=range]{flex:1; accent-color:var(--acc)}
+.searchfield{padding:11px 13px; font-size:14px; margin:0 0 10px}
 
 /* ---- intro / rozetler / a11y ---- */
 .intro-row{display:flex; gap:12px; align-items:flex-start}
@@ -291,6 +292,7 @@ body{
       <button class="mbtn" data-mode="produce" onclick="setMode('produce')">🔁 Üretim</button>
     </div>
     <div class="sect-lbl"><span>Programlar</span><span id="topicCount"></span></div>
+    <input id="topicSearch" class="field searchfield" placeholder="Konu ara… (ör. reported, passive, modals)" oninput="filterTopics(this.value)" autocomplete="off">
     <div id="topicList"></div>
     <div id="reviewWrap"></div>
     <button class="daily" onclick="openStats()" style="margin-top:16px;background:var(--panel);border-color:var(--line)">
@@ -388,6 +390,11 @@ body{
     </div>
     <div class="sect-lbl"><span>Konu bazında kalıcılık</span><span id="sHint">3. kutu = kalıcı</span></div>
     <div id="sTopics"></div>
+    <div class="card" id="leechCard" style="margin-top:16px; display:none">
+      <div class="k">Zor kartlar</div>
+      <div class="fnote" id="leechNote"></div>
+      <button class="btn sm" style="margin-top:10px" onclick="startLeeches()">Zor kartları çalış</button>
+    </div>
     <div class="card" style="margin-top:16px">
       <div class="k">Rozetler · <span id="badgeCount">0/0</span></div>
       <div class="badges" id="sBadges"></div>
@@ -537,6 +544,7 @@ function renderHome(){
   $("#dailyGo").textContent=doneToday?"TEKRAR":"BAŞLA";
 
   renderTopics();
+  { const qs=$("#topicSearch"); if(qs && qs.value) filterTopics(qs.value); }
 
   document.querySelectorAll(".mbtn").forEach(b=>b.classList.toggle("on", b.dataset.mode===MODE()));
   const gt=masteredTotal(); const ss=$("#statsSub");
@@ -570,6 +578,7 @@ function renderTopics(){
     </button>`;
   }).join("");
 }
+function filterTopics(q){ q=(q||"").toLocaleLowerCase("tr").trim(); document.querySelectorAll("#topicList .topic").forEach(el=>{ el.style.display=(!q||el.textContent.toLocaleLowerCase("tr").includes(q))?"":"none"; }); }
 
 /* ---- istatistik / tekrar takvimi ---- */
 function statsData(){
@@ -583,6 +592,8 @@ function statsData(){
   return {seen,ok,mastered,total,overdue,week,acc:seen?Math.round(100*ok/seen):0};
 }
 function openStats(){ go("stats"); renderStats(); syncStreakPills(); }
+function leeches(){ const out=[]; TOPICS.forEach(t=>t.drills.forEach((d,di)=>{ const c=cardOf(t.id,di); if(c&&c.seen>=2&&c.box<=1) out.push(itemOf(t,di)); })); return out; }
+function startLeeches(){ const l=leeches(); if(!l.length) return; openSession({mode:"review",title:"Zor kartlar",list:shuffle(l).slice(0,15)}); }
 function renderStats(){
   const d=statsData(), pct=d.total?Math.round(100*d.mastered/d.total):0;
   $("#sWeekGoal").innerHTML=weekGoalHTML(weekInfo());
@@ -615,6 +626,8 @@ function renderStats(){
   const bs=$("#sBadges");
   if(bs) bs.innerHTML=BADGES.map(b=>{ let on=false; try{on=!!b.f();}catch(e){} return `<div class="badge ${on?'on':'lock'}"><span class="be">${b.emo}</span><span class="bt">${b.t}</span></div>`; }).join("");
   fillVoices();
+  const lc=leeches(), lcCard=$("#leechCard");
+  if(lcCard){ lcCard.style.display=lc.length?"block":"none"; const ln=$("#leechNote"); if(ln&&lc.length) ln.textContent=lc.length+" kart sürekli zorluyor (düşük kutu, sık yanlış)."; }
 }
 
 /* ---- veri: yedekle / geri yükle / sıfırla ---- */

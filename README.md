@@ -8,12 +8,12 @@ Canlı hedef: statik (GitHub Pages / herhangi bir static host).
 
 ## Ne var
 
-- **28 konu**, 232 drill:
+- **34 konu**, 273 drill:
   - Reported Speech · İfadeler (B1) · Sorular (B1) · Emir & Rica (B2)
   - Passive Voice (B2) · Conditionals & Wish (B2) · Modals of Deduction (C1) · Relative Clauses (B2)
   - Articles · a/an/the (B2) · Gerund vs Infinitive (B2) · Causative · have/get done (B2) · Inversion & Emphasis (C1)
   - Phrasal Verbs (B2) · Dependent Prepositions (B2) · Passive Reporting · It is said that… (C1)
-  - **Temel→ileri omurga:** present/past tenses · present perfect · past perfect · future forms · quantifiers · comparatives · modals · subject–verb agreement · questions · connectors · used to · participles · pronouns
+  - **Temel→ileri omurga:** present/past tenses · present perfect · past perfect · future forms · quantifiers · comparatives · modals · subject–verb agreement · questions · connectors · used to · participles · pronouns · present perfect continuous · future continuous/perfect · mixed conditionals & wish · prepositions of time/place · adverbs & word order · so/such/too/enough
 - Her konuda: **kural** + **coach notu** + **şak şak örnekler** (from → to + dönüşüm notu) + drill seti.
 - 4 drill tipi: **type** (serbest yazım), **choice** (seçenek), **build** (kelime diz), **fix** (hata düzeltme).
 - **3 çalışma modu** (ev ekranında seçilir, kalıcı):
@@ -30,8 +30,9 @@ Canlı hedef: statik (GitHub Pages / herhangi bir static host).
     yeni kartları verir (interleaving).
   - Her konuda **ustalık %**'si ve `x/y kalıcı` sayacı; üstte `N/90 kalıcı`.
   - Doğru cevap bir kartı kalıcı yaptığında anlık `🪨 kalıcı` ve bitişte takvim özeti.
-- **İlerleme ekranı:** kalıcılık halkası (N/232), doğruluk %, toplam cevap, **önümüzdeki 7 gün
+- **İlerleme ekranı:** kalıcılık halkası (N/273), doğruluk %, toplam cevap, **önümüzdeki 7 gün
   tekrar takvimi** (bar grafik) ve konu bazında kalıcılık.
+- **Konu arama** ve **"zor kartlar"** paneli (sürekli yanlış yapılan kartlara hedefli tekrar).
 - **Haftalık hedef** — son 7 günün eğitim günleri, `X/5 gün` çubuğu (ev + ilerleme ekranı).
 - **Veri** — ilerlemeyi JSON olarak yedekle/geri yükle, sıfırla (cihaz değişse de SRS takvimi yaşar).
 - **İlk kullanım tanıtımı** (3 adım) ve **8 rozet** — ilerleme ekranında.
@@ -46,6 +47,7 @@ Canlı hedef: statik (GitHub Pages / herhangi bir static host).
 
 ```bash
 node test/content.test.mjs   # içerik bütünlüğü (kind/cevap/örnek)
+# CI: .github/workflows/test.yml her push'ta bu testi çalıştırır
 ```
 
 ## Çalıştırma

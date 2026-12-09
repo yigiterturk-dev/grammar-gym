@@ -798,3 +798,131 @@ window.GRAMMAR = {
   );
   window.GRAMMAR.expandedTopics=14;
 })();
+
+/* ================= İLERİ/TAMAMLAYICI KONULAR (6) ================= */
+(function(){
+  const T=window.GRAMMAR.topics;
+  T.push(
+  {
+    id:"present-perfect-continuous", lvl:"B1", title:"Present Perfect Continuous", titleEn:"Present perfect continuous",
+    goal:"have been + -ing ile süre/sonuç bildirmeyi oturt.",
+    coach:"Süre veya görünür sonuç varsa → have been + -ing. Durum fiilleriyle (know/be) kullanılmaz.",
+    rule:"have/has been + -ing: geçmişte başlayıp şu ana kadar SÜREN ya da yeni bitip etkisi görülen eylem. for/since/how long ile süre verilir. know/be/like gibi durum fiillerinde present perfect kullanılır.",
+    examples:[
+      { from:"I have been waiting for an hour.", to:"(hâlâ sürüyor)", note:"have been + -ing" },
+      { from:"It has been raining all day.", to:"(sonuç: yerler ıslak)", note:"have been + -ing" },
+      { from:"I have known him for years.", to:"(know durum fiili)", note:"present perfect" }
+    ],
+    drills:[
+      { kind:"choice", q:"I ___ for you for an hour.", choices:["wait","have been waiting","am waiting"], correct:1, hint:"süre → have been + -ing" },
+      { kind:"choice", q:"She ___ here since 2019.", choices:["works","has been working","is working"], correct:1, hint:"since → perfect continuous" },
+      { kind:"choice", q:"It ___ all day.", choices:["rains","has been raining","is raining"], correct:1, hint:"sürüyor" },
+      { kind:"choice", q:"How long ___ English?", choices:["do you learn","have you been learning","are you learning"], correct:1, hint:"how long → perfect continuous" },
+      { kind:"type", q:"My eyes are red — I ___ (read) all night.", a:"have been reading", hint:"sonuç → have been + -ing" },
+      { kind:"choice", q:"I ___ him for ten years.", choices:["have been knowing","have known","am knowing"], correct:1, hint:"know → present perfect" },
+      { kind:"build", q:"I have been waiting for an hour.", a:"i have been waiting for an hour", hint:"have been + -ing" }
+    ]
+  },
+  {
+    id:"future-advanced", lvl:"B2", title:"Future Continuous & Perfect", titleEn:"Future continuous and perfect",
+    goal:"Gelecekte 'sürüyor olacak' ve 'bitmiş olacak' yapılarını oturt.",
+    coach:"Gelecekte o an sürüyor → will be + -ing. O andan önce bitmiş → will have + V3.",
+    rule:"Future continuous (will be + -ing): gelecekte belirli bir anda sürmekte olacak eylem. Future perfect (will have + V3): gelecekte belirli bir andan ÖNCE tamamlanmış olacak eylem (by/by the time).",
+    examples:[
+      { from:"This time tomorrow I will be flying to Rome.", to:"(o an sürüyor)", note:"will be + -ing" },
+      { from:"By 2030 they will have built the bridge.", to:"(önce bitecek)", note:"will have + V3" },
+      { from:"Don't call at 8 — I will be having dinner.", to:"(o an)", note:"will be + -ing" }
+    ],
+    drills:[
+      { kind:"choice", q:"This time tomorrow I ___ to Rome.", choices:["fly","will be flying","will have flown"], correct:1, hint:"o an sürüyor → will be + -ing" },
+      { kind:"choice", q:"By 2030 they ___ the bridge.", choices:["will build","will be building","will have built"], correct:2, hint:"by + bitecek → will have + V3" },
+      { kind:"choice", q:"Don't call at 8 — I ___ dinner.", choices:["have","will be having","will have"], correct:1, hint:"o an → will be + -ing" },
+      { kind:"choice", q:"By next month she ___ the course.", choices:["will finish","will be finishing","will have finished"], correct:2, hint:"by → will have + V3" },
+      { kind:"type", q:"At 9 tonight I ___ (watch) the match.", a:"will be watching", hint:"o an → will be + -ing" },
+      { kind:"choice", q:"By the time you arrive, we ___ .", choices:["will eat","will be eating","will have eaten"], correct:2, hint:"önce bitecek → will have + V3" }
+    ]
+  },
+  {
+    id:"conditionals-advanced", lvl:"B2", title:"Mixed Conditionals & Wish", titleEn:"Mixed conditionals and wish",
+    goal:"Karışık koşulları ve 'wish' pişmanlıklarını kur.",
+    coach:"Geçmiş koşul + şimdiki sonuç: If I had studied, I would be... now. Wish + past = şimdi; wish + had V3 = geçmiş.",
+    rule:"Mixed conditional: geçmişteki koşul + şimdiki sonuç (If I had studied, I would be a doctor now) ya da şimdiki koşul + geçmiş sonuç (If I were rich, I would have bought it). wish + past: şimdiki pişmanlık; wish + had + V3: geçmiş pişmanlık; wish + would: bir şeyin değişmesini isteme.",
+    examples:[
+      { from:"If I had studied, I would be a doctor now.", to:"(geçmiş → şimdi)", note:"mixed" },
+      { from:"If I were rich, I would have bought it.", to:"(şimdi → geçmiş)", note:"mixed" },
+      { from:"I wish I had listened.", to:"(geçmiş pişmanlık)", note:"wish + had + V3" }
+    ],
+    drills:[
+      { kind:"choice", q:"If I had studied, I ___ a doctor now.", choices:["would be","would have been","am"], correct:0, hint:"geçmiş koşul → şimdiki sonuç" },
+      { kind:"choice", q:"If I were rich, I ___ it yesterday.", choices:["would buy","would have bought","bought"], correct:1, hint:"şimdiki koşul → geçmiş sonuç" },
+      { kind:"choice", q:"I wish I ___ more time.", choices:["have","had","would have"], correct:1, hint:"şimdiki pişmanlık → past" },
+      { kind:"choice", q:"I wish I ___ to him.", choices:["listen","listened","had listened"], correct:2, hint:"geçmiş pişmanlık → had + V3" },
+      { kind:"choice", q:"I wish it ___ raining.", choices:["stops","would stop","stopped"], correct:1, hint:"değişsin → would" },
+      { kind:"type", q:"If I had known, I ___ (come) earlier.", a:"would have come", hint:"3. tip sonuç: would have + V3" },
+      { kind:"build", q:"I wish I had listened.", a:"i wish i had listened", hint:"geçmiş pişmanlık" }
+    ]
+  },
+  {
+    id:"prep-time-place", lvl:"A2", title:"Prepositions of Time & Place", titleEn:"Prepositions of time and place",
+    goal:"in/on/at ve hareket edatlarını sistematik oturt.",
+    coach:"Zaman: at saat, on gün, in ay/yıl. Yer: at nokta, on yüzey, in kapalı alan. Hareket: to/into/onto.",
+    rule:"Zaman: at + saat (at 7, at night); on + gün/tarih (on Monday); in + ay/yıl/mevsim/günün bölümü (in July, in 2020, in the morning). Yer: at + nokta (at the bus stop); on + yüzey (on the table); in + kapalı alan (in the box). Hareket: to (yön), into (içine), onto (üstüne).",
+    examples:[
+      { from:"at 7 o'clock · on Monday · in July", to:"zaman", note:"at/on/in" },
+      { from:"at the stop · on the table · in the box", to:"yer", note:"at/on/in" },
+      { from:"walk into the room · jump onto the bed", to:"hareket", note:"into/onto" }
+    ],
+    drills:[
+      { kind:"choice", q:"I'll see you ___ Monday.", choices:["in","on","at"], correct:1, hint:"gün → on" },
+      { kind:"choice", q:"We met ___ 7 o'clock.", choices:["in","on","at"], correct:2, hint:"saat → at" },
+      { kind:"choice", q:"It's cold ___ winter.", choices:["on","at","in"], correct:2, hint:"mevsim → in" },
+      { kind:"choice", q:"The keys are ___ the table.", choices:["in","on","at"], correct:1, hint:"yüzey → on" },
+      { kind:"choice", q:"She's ___ the bus stop.", choices:["in","on","at"], correct:2, hint:"nokta → at" },
+      { kind:"choice", q:"He walked ___ the room.", choices:["to","into","at"], correct:1, hint:"içine → into" },
+      { kind:"type", q:"My birthday is ___ May. (in/on/at)", a:"in", hint:"ay → in" }
+    ]
+  },
+  {
+    id:"adverbs-order", lvl:"A2", title:"Adverbs & Word Order", titleEn:"Adverbs and word order",
+    goal:"Sıklık zarflarının yerini oturt.",
+    coach:"Sıklık zarfı ana fiilden ÖNCE, 'be' fiilinden SONRA. never/rarely olumsuzdur, 'not' ekleme.",
+    rule:"Sıklık zarfları (always, usually, often, sometimes, rarely, never) ana fiilden ÖNCE, 'be' fiilinden SONRA gelir. never/rarely/hardly olumsuz anlam taşır; ayrıca 'not' eklenmez.",
+    examples:[
+      { from:"I always drink coffee.", to:"(ana fiilden önce)", note:"always + fiil" },
+      { from:"She is always late.", to:"(be'den sonra)", note:"is always" },
+      { from:"We never eat meat.", to:"(never = olumsuz)", note:"never" }
+    ],
+    drills:[
+      { kind:"choice", q:"I ___ drink coffee in the morning.", choices:["always","am always","always am"], correct:0, hint:"fiilden önce → always" },
+      { kind:"choice", q:"She ___ late. (her zaman)", choices:["always is","is always","always"], correct:1, hint:"be'den sonra → is always" },
+      { kind:"choice", q:"We ___ eat meat.", choices:["never","don't never","not never"], correct:0, hint:"never olumsuzdur" },
+      { kind:"choice", q:"He ___ goes out.", choices:["rarely","is rarely","rarely is"], correct:0, hint:"fiilden önce → rarely" },
+      { kind:"choice", q:"They ___ tired after work.", choices:["usually are","are usually","usually"], correct:1, hint:"be'den sonra → are usually" },
+      { kind:"type", q:"I ___ smoke. (never)", a:"never", hint:"never ana fiilden önce" },
+      { kind:"build", q:"She always arrives early.", a:"she always arrives early", hint:"zarf + fiil" }
+    ]
+  },
+  {
+    id:"so-such", lvl:"B1", title:"So / Such / Too / Enough", titleEn:"So such too enough",
+    goal:"so/such ve too/enough yapılarını doğru kur.",
+    coach:"so + sıfat. such + a/an + sıfat + isim. too + sıfat (aşırı). enough: sıfattan sonra, isimden önce.",
+    rule:"so + sıfat/zarf (so hot). such + (a/an) + sıfat + isim (such a hot day). too + sıfat = aşırı (too hot to drink). enough: sıfattan SONRA (old enough), isimden ÖNCE (enough time).",
+    examples:[
+      { from:"It was so hot.", to:"(so + sıfat)", note:"so" },
+      { from:"It was such a hot day.", to:"(such a + sıfat+isim)", note:"such" },
+      { from:"It's too hot to go out.", to:"(too + sıfat)", note:"too" },
+      { from:"He isn't old enough.", to:"(sıfattan sonra enough)", note:"enough" }
+    ],
+    drills:[
+      { kind:"choice", q:"It was ___ hot that we stayed inside.", choices:["such","so","too"], correct:1, hint:"so + sıfat" },
+      { kind:"choice", q:"It was ___ a nice day.", choices:["so","such","too"], correct:1, hint:"such a + sıfat+isim" },
+      { kind:"choice", q:"This coffee is ___ hot to drink.", choices:["so","such","too"], correct:2, hint:"aşırı → too" },
+      { kind:"choice", q:"He isn't old ___ to drive.", choices:["too","enough","so"], correct:1, hint:"sıfattan sonra → enough" },
+      { kind:"choice", q:"We have ___ time.", choices:["enough","enough of","too"], correct:0, hint:"isimden önce → enough" },
+      { kind:"choice", q:"She's ___ a good teacher.", choices:["so","such","too"], correct:1, hint:"such a" },
+      { kind:"type", q:"The box was ___ heavy to carry. (too/so)", a:"too", hint:"aşırı → too ... to" }
+    ]
+  }
+  );
+  window.GRAMMAR.finalTopics=6;
+})();
